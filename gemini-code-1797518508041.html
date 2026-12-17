@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PriMath LaTeX Studio — Tạo Main &amp; Chuẩn Hóa Đề PDF</title>
+<style>
+  :root {
+    --brand: #0f5852;
+    --brand-deep: #083430;
+    --brand-mid: #2e8a80;
+    --brand-soft: #ecf8f6;
+    --accent: #c66c34;
+    --danger: #c63630;
+    --warn: #b7791f;
+    --ok: #1b7a4f;
+    --bg: #f3f7f6;
+    --card: #ffffff;
+    --line: #cfe0dd;
+    --text: #182b29;
+    --muted: #586f6c;
+    --code-bg: #10201f;
+    --code-fg: #e7f4f2;
+    --radius: 10px;
+    --shadow: 0 2px 10px rgba(8, 52, 48, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header.topbar {
+    background: linear-gradient(120deg, var(--brand-deep), var(--brand));
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 3px solid var(--accent);
+  }
+  .brand-title { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    letter-spacing: 0.4px;
+  }
+  .brand-title h1 { margin: 0; font-size: 18px; }
+  .brand-title p { margin: 2px 0 0; font-size: 12px; color: #cde8e4; }
+  .offline-pill {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 20px 0;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+  }
+  .tab-btn {
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 10px 15px;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .tab-btn:hover { background: var(--brand-soft); color: var(--brand); }
+  .tab-btn.active {
+    background: var(--bg);
+    color: var(--brand);
+    border-color: var(--line);
+    position: relative;
+    top: 1px;
+  }
+  main { max-width: 1400px; margin: 0 auto; padding: 16px 20px 40px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-aside { display: grid; grid-template-columns: 310px 1fr; gap: 16px; }
+  @media (max-width: 960px) {
+    .grid-2, .grid-aside { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 15px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: var(--brand-deep);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-left: 4px solid var(--accent);
+    padding-left: 9px;
+  }
+  .card h3 { margin: 12px 0 6px; font-size: 13.5px; color: var(--brand); }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  button, .btn {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--brand-deep);
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  button:hover { background: var(--brand-soft); border-color: var(--brand-mid); }
+  button.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+  button.primary:hover { background: var(--brand-deep); }
+  button.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.accent:hover { filter: brightness(0.92); }
+  button.danger { color: var(--danger); border-color: #eab9b7; }
+  button.danger:hover { background: #fdf1f0; }
+  button.sm { padding: 4px 9px; font-size: 12px; }
+  input[type="text"], input[type="number"], select, textarea {
+    font-family: inherit;
+    font-size: 13px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 6px 9px;
+    background: #fff;
+    color: var(--text);
+  }
+  input[type="text"]:focus, select:focus, textarea:focus {
+    outline: 2px solid rgba(15, 88, 82, 0.22);
+    border-color: var(--brand);
+  }
+  textarea.code {
+    width: 100%;
+    min-height: 360px;
+    font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+    font-size: 12.5px;
+    line-height: 1.5;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border: 1px solid #24403e;
+    border-radius: 8px;
+    padding: 12px;
+    resize: vertical;
+    tab-size: 2;
+  }
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+  }
+  .field label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .field code { font-size: 10.5px; color: var(--brand); font-weight: 400; }
+  .field input[type="text"], .field select { width: 100%; }
+  .flags-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 7px;
+  }
+  .chk {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    background: var(--brand-soft);
+    border: 1px solid var(--line);
+    padding: 6px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .chk input { accent-color: var(--brand); }
+  .colors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 8px;
+  }
+  .color-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--line);
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: #fff;
+    font-size: 12px;
+  }
+  .color-item input[type="color"] {
+    border: none;
+    width: 30px;
+    height: 26px;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .preview-paper {
+    border: 1px solid #b6cbc7;
+    border-radius: 8px;
+    background: #fff;
+    padding: 16px 20px;
+    position: relative;
+    overflow: hidden;
+    font-family: "Times New Roman", Times, serif;
+  }
+  .pv-watermark {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0.06;
+    font-size: 46px;
+    font-weight: 800;
+    font-family: sans-serif;
+  }
+  .pv-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid var(--brand);
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    font-family: sans-serif;
+    font-size: 11px;
+  }
+  .pv-header-tag {
+    color: #fff;
+    padding: 3px 12px 3px 8px;
+    font-weight: 700;
+    clip-path: polygon(0 0, 92% 0, 100% 100%, 0 100%);
+  }
+  .pv-banner { display: grid; grid-template-columns: 42% 58%; gap: 10px; text-align: center; font-size: 13px; }
+  .pv-student {
+    margin-top: 10px;
+    font-size: 12.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .pv-made-box {
+    border: 1.5px solid var(--brand);
+    padding: 2px 8px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .pv-footer {
+    margin-top: 14px;
+    border-radius: 5px;
+    padding: 4px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    border: 1px solid;
+  }
+  .pv-page-chip {
+    color: #fff;
+    padding: 2px 12px;
+    clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+  }
+  .exam-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .exam-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #f9fcfb;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .exam-pill.active { background: var(--brand-soft); border-color: var(--brand); font-weight: 700; color: var(--brand-deep); }
+  .exam-pill small { color: var(--muted); font-weight: 400; display: block; font-size: 11px; }
+  .dropzone {
+    border: 2px dashed var(--brand-mid);
+    background: var(--brand-soft);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--brand-deep);
+    cursor: pointer;
+  }
+  .dropzone.drag { background: #d4eee9; border-color: var(--brand); }
+  .stats-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--brand-soft);
+    color: var(--brand-deep);
+    border: 1px solid var(--line);
+  }
+  .badge.ok { background: #e8f7ef; color: var(--ok); border-color: #b7e2cb; }
+  .badge.warn { background: #fff7e6; color: var(--warn); border-color: #f0d399; }
+  .badge.err { background: #fdecea; color: var(--danger); border-color: #efb8b4; }
+  .lint-item {
+    padding: 8px 10px;
+    border-radius: 7px;
+    border-left: 4px solid;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+  }
+  .lint-item.err { background: #fdf1f0; border-color: var(--danger); }
+  .lint-item.warn { background: #fff9ec; border-color: var(--warn); }
+  .lint-item.ok { background: #eef9f2; border-color: var(--ok); }
+  .ans-grid-mc { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
+  .ans-grid-tf { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+  .ans-grid-sa { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 6px; }
+  .ans-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid;
+    border-radius: 6px;
+    padding: 5px 8px 5px 10px;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-left-width: 4px;
+  }
+  .mc-letter {
+    color: #fff;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11.5px;
+  }
+  .tf-chips { display: flex; gap: 4px; align-items: center; font-size: 11px; }
+  .tf-chip {
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    border: 1px solid;
+  }
+  .sa-boxes { display: flex; gap: 2px; }
+  .sa-box {
+    width: 19px;
+    height: 20px;
+    border: 1px solid;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+  .ans-sec-bar {
+    padding: 5px 10px;
+    border-radius: 6px;
+    margin: 12px 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-left: 4px solid;
+  }
+  .ans-sec-tag { color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+  table.clean { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.clean th, table.clean td {
+    border: 1px solid var(--line);
+    padding: 6px 8px;
+    text-align: left;
+  }
+  table.clean th { background: var(--brand-soft); color: var(--brand-deep); }
+  .tree {
+    background: var(--code-bg);
+    color: #d6f1ec;
+    font-family: Consolas, monospace;
+    font-size: 12.5px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .note {
+    background: #fff9ec;
+    border: 1px solid #f0d399;
+    color: #6b4c10;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 25, 24, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 12px;
+    width: min(760px, 100%);
+    padding: 16px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  }
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--brand-deep);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border-left: 4px solid var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: 0.2s;
+    pointer-events: none;
+    z-index: 100;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-title">
+    <span class="brand-badge">TEX → PDF</span>
+    <div>
+      <h1>PriMath LaTeX Studio</h1>
+      <p>Quản lý &amp; thay thế nhiều file main.tex • Chuẩn hóa đề ex_test • Đóng gói ZIP biên dịch PDF</p>
+    </div>
+  </div>
+  <div class="offline-pill">Xử lý cục bộ trên trình duyệt • Không tải đề lên máy chủ</div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="main">1. Quản lý &amp; Cấu hình main.tex</button>
+  <button class="tab-btn" data-tab="exam">2. Chuẩn hóa file đề (DE*.tex)</button>
+  <button class="tab-btn" data-tab="check">3. Kiểm tra lỗi &amp; Bảng đáp án</button>
+  <button class="tab-btn" data-tab="export">4. Xuất dự án .ZIP &amp; Biên dịch PDF</button>
+</nav>
+
+<main>
+  <!-- ==================== TAB 1: MAIN.TEX ==================== -->
+  <section id="tab-main" class="tab-panel active">
+    <div class="card">
+      <h2>
+        <span>Thư viện mẫu main.tex (thay thế dễ dàng các file cùng cấu trúc)</span>
+        <span id="mainCompatStatus" class="badge"></span>
+      </h2>
+      <div class="toolbar">
+        <select id="tplSelect" style="min-width: 260px;"></select>
+        <button class="primary" id="btnUploadMain">+ Nạp file main*.tex</button>
+        <input type="file" id="fileInputMain" accept=".tex,.txt" multiple class="hidden" />
+        <button id="btnOpenPasteMain">+ Dán mã main mới</button>
+        <button id="btnRenameTpl">Đổi tên mẫu</button>
+        <button class="danger" id="btnDeleteTpl">Xóa mẫu</button>
+        <span style="flex:1"></span>
+        <button id="btnExportLib">Sao lưu thư viện (.json)</button>
+        <button id="btnImportLib">Khôi phục thư viện</button>
+        <input type="file" id="fileInputLib" accept=".json" class="hidden" />
+      </div>
+      <p class="muted" style="margin:0;">
+        Mẹo: Bấm <strong>+ Nạp file main*.tex</strong> để tải <code>M1.tex</code> hoặc các file <code>main</code> khác có cùng hệ thống lệnh (<code>\headerTrai</code>, <code>\donViChuQuan</code>, <code>\CheDoXuat</code>, <code>\definecolor{...}{RGB}{...}</code>, <code>\BienDichHangLoat</code>). Tất cả sẽ lưu tự động trong trình duyệt này.
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h2>Thông tin đề thi (tự đọc từ file main.tex)</h2>
+          <div id="mainFieldsWrap" class="field-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2>Chế độ xuất &amp; Công tắc điều khiển</h2>
+          <div class="field" style="margin-bottom:10px; max-width:340px;">
+            <label>\CheDoXuat</label>
+            <select id="cheDoXuat">
+              <option value="1">1 — Chỉ đề thi (ẩn lời giải, đáp án, bảng đáp án)</option>
+              <option value="2">2 — Đề thi + Bảng đáp án cuối đề</option>
+              <option value="3">3 — Đầy đủ (Đề + Đáp án + Lời giải chi tiết)</option>
+            </select>
+          </div>
+          <div id="flagsWrap" class="flags-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2>Bảng màu RGB của mẫu hiện tại</h2>
+          <div id="colorsWrap" class="colors-grid"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Xem trước tiêu đề &amp; chân trang đề thi</h2>
+          <div id="mainPreviewBox" class="preview-paper"></div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Mã nguồn main.tex hoàn chỉnh</span>
+            <span class="toolbar" style="margin:0;">
+              <button class="sm" id="btnParseFromRaw">Đọc lại từ code</button>
+              <button class="sm" id="btnSyncToRaw">Cập nhật từ form</button>
+              <button class="sm" id="btnCopyMain">Copy</button>
+              <button class="sm primary" id="btnDownloadMain">Tải main.tex</button>
+            </span>
+          </h2>
+          <textarea id="mainRawEditor" class="code" spellcheck="false" style="min-height:430px;"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: EXAM NORMALIZER ==================== -->
+  <section id="tab-exam" class="tab-panel">
+    <div class="grid-aside">
+      <div>
+        <div class="card">
+          <h2>Danh sách file đề</h2>
+          <div id="btnDropZone" class="dropzone" style="margin-bottom:10px;">
+            Kéo thả nhiều file <code>.tex</code> / <code>.txt</code> vào đây<br/>hoặc bấm để chọn từ máy tính
+          </div>
+          <input type="file" id="fileInputExams" accept=".tex,.txt" multiple class="hidden" />
+          <div id="examListWrap" class="exam-list"></div>
+          <div class="toolbar" style="margin:0;">
+            <button class="sm primary" id="btnAddExam">+ Thêm đề mới</button>
+            <button class="sm" id="btnLoadRawSample">Nạp đề thô test</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Quy tắc chuẩn hóa tự động</h2>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <label class="chk"><input type="checkbox" id="ruleStripPreamble" checked /> Gỡ preamble, \end{document}, \hetde, \bangdapan</label>
+            <label class="chk"><input type="checkbox" id="ruleSectionHeaders" checked /> Chuẩn hóa PHẦN I–IV → \phanI–\phanIV</label>
+            <label class="chk"><input type="checkbox" id="ruleExEnv" checked /> Chuyển Câu/Bài/\begin{cau} → \begin{ex}...\end{ex}</label>
+            <label class="chk"><input type="checkbox" id="ruleExTest" checked /> Chuẩn hóa ex_test (\choicex, \choiceTFt, A./a)/Lời giải:)</label>
+            <label class="chk"><input type="checkbox" id="ruleAutoGroup" /> Tự gom nhóm MC → TF → SA → TL</label>
+            <label class="chk"><input type="checkbox" id="ruleShortAns" checked /> Chuẩn hóa \shortans{} cho khung 4 ô</label>
+            <label class="chk"><input type="checkbox" id="ruleUnicode" checked /> Lọc ký tự Unicode lỗi pdflatex (bảo toàn TikZ/bảng)</label>
+            <label class="chk"><input type="checkbox" id="ruleTrimDots" /> Bỏ dấu chấm cuối trong \choice{...}</label>
+            <label class="chk"><input type="checkbox" id="ruleWhitespace" checked /> Dọn khoảng trắng cuối dòng &amp; dòng trống thừa</label>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>
+            <span>Chuẩn hóa đề đang chọn</span>
+            <span class="toolbar" style="margin:0;">
+              <button class="sm primary" id="btnNormalizeOne">Chuẩn hóa đề này</button>
+              <button class="sm accent" id="btnNormalizeAll">Chuẩn hóa tất cả</button>
+            </span>
+          </h2>
+          <div class="toolbar">
+            <label class="muted">Tên file (không đuôi):</label>
+            <input type="text" id="activeExamName" style="width:120px;" placeholder="DE1" />
+            <label class="muted">Mã đề riêng (tùy chọn):</label>
+            <input type="text" id="activeExamCode" style="width:90px;" placeholder="Tự động" />
+            <label class="chk" style="padding:4px 8px;"><input type="checkbox" id="activeExamInclude" checked /> Đưa vào \BienDichHangLoat</label>
+            <span style="flex:1"></span>
+            <button class="sm danger" id="btnDeleteExam">Xóa đề</button>
+          </div>
+          <div id="examStats" class="stats-row"></div>
+          <div class="grid-2">
+            <div>
+              <h3>Đầu vào (file gốc / chưa chuẩn hóa)</h3>
+              <textarea id="examInput" class="code" spellcheck="false" placeholder="Dán nội dung DE1.tex hoặc đề thô vào đây..."></textarea>
+            </div>
+            <div>
+              <h3 style="display:flex; justify-content:space-between; align-items:center;">
+                <span>Đầu ra (đã chuẩn hóa sẵn sàng biên dịch)</span>
+                <span class="toolbar" style="margin:0;">
+                  <button class="sm" id="btnApplyNormToRaw">Ghi đè sang gốc</button>
+                  <button class="sm" id="btnCopyNorm">Copy</button>
+                  <button class="sm primary" id="btnDownloadExam">Tải .tex</button>
+                </span>
+              </h3>
+              <textarea id="examOutput" class="code" spellcheck="false" placeholder="Nhấn 'Chuẩn hóa đề này' để xem kết quả..."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: CHECK & ANSWER KEY ==================== -->
+  <section id="tab-check" class="tab-panel">
+    <div class="card">
+      <h2>
+        <span>Kiểm tra lỗi cú pháp &amp; tương thích pdflatex</span>
+        <button class="sm primary" id="btnRecheck">Quét kiểm tra lại</button>
+      </h2>
+      <div id="lintSummary" class="stats-row"></div>
+      <div id="lintResults"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Xem trước Bảng Đáp Án (theo bảng màu file main đang chọn)</span>
+        <select id="previewExamSelect"></select>
+      </h2>
+      <div id="ansPreviewWrap"></div>
+    </div>
+
+    <div class="card">
+      <h2>Bảng rà soát nhanh từng câu hỏi</h2>
+      <div style="overflow-x:auto;">
+        <table class="clean">
+          <thead>
+            <tr>
+              <th>Phần</th>
+              <th>Câu</th>
+              <th>Nhãn %[...]</th>
+              <th>Dạng</th>
+              <th>Đáp án nhận diện</th>
+              <th>Ghi chú</th>
+            </tr>
+          </thead>
+          <tbody id="qTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: EXPORT ZIP ==================== -->
+  <section id="tab-export" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Tùy chọn đóng gói dự án .ZIP</h2>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Tên thư mục gốc trong gói ZIP</label>
+          <input type="text" id="zipFolderName" value="primath_project" />
+        </div>
+        <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:14px;">
+          <label class="chk"><input type="checkbox" id="optUseDataDir" checked /> Đặt file đề trong thư mục <code>data/</code> (khớp <code>data/DE1</code>)</label>
+          <label class="chk"><input type="checkbox" id="optAutoSyncBatch" checked /> Tự cập nhật <code>\BienDichHangLoat{...}</code> theo các đề đang bật</label>
+        </div>
+        <div class="toolbar">
+          <button class="primary" id="btnExportZip" style="font-size:14px; padding:10px 16px;">⬇ Tải toàn bộ dự án (.ZIP)</button>
+        </div>
+        <h3>Hoặc tải lẻ từng tệp</h3>
+        <div class="toolbar">
+          <button id="btnDlMainOnly">main.tex</button>
+          <button id="btnDlBat">bien_dich_pdf.bat (Windows)</button>
+          <button id="btnDlSh">bien_dich_pdf.sh (macOS/Linux)</button>
+          <button id="btnDlGuide">HUONG_DAN.txt</button>
+        </div>
+        <div class="note" style="margin-top:12px;">
+          <strong>Lưu ý quan trọng khi biên dịch PDF:</strong><br/>
+          Chép tệp <code>ex_test.sty</code> (và gói <code>tkz-tab</code> nếu đề có bảng biến thiên) vào cùng thư mục với <code>main.tex</code> (hoặc cài trong MiKTeX / TeX Live / tải lên Overleaf cùng gói ZIP này). Khi chạy <code>bien_dich_pdf.bat</code>, máy sẽ tự gọi <code>pdflatex</code> 2 lần để hiển thị đủ tổng số trang và bảng đáp án.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cấu trúc gói dự án sẽ xuất</h2>
+        <div id="zipTreePreview" class="tree"></div>
+        <h3>Hướng dẫn biên dịch nhanh</h3>
+        <ol style="font-size:13px; padding-left:18px; margin:6px 0;">
+          <li>Giải nén tệp <code>.zip</code> vào một thư mục riêng.</li>
+          <li><strong>Windows (MiKTeX / TeX Live):</strong> Chép <code>ex_test.sty</code> vào thư mục đó, rồi nháy đúp <code>bien_dich_pdf.bat</code>.</li>
+          <li><strong>macOS / Linux:</strong> Mở Terminal tại thư mục vừa giải nén, chạy <code>bash bien_dich_pdf.sh</code>.</li>
+          <li><strong>Overleaf (không cần cài LaTeX):</strong> Chọn <em>New Project → Upload Project</em> → tải tệp <code>.zip</code> lên → bổ sung <code>ex_test.sty</code> → chọn Compiler là <strong>pdfLaTeX</strong> → nhấn <em>Recompile</em>.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL DÁN MÃ MAIN.TEX -->
+<div id="pasteModal" class="modal-backdrop">
+  <div class="modal">
+    <h2 style="margin:0 0 10px; font-size:16px; color:var(--brand-deep);">Thêm mẫu main.tex mới bằng cách dán mã</h2>
+    <div class="field" style="margin-bottom:10px;">
+      <label>Tên gợi nhớ cho mẫu</label>
+      <input type="text" id="pasteTplName" placeholder="Ví dụ: M2 - Ocean Blue" style="width:100%;" />
+    </div>
+    <textarea id="pasteTplContent" class="code" style="min-height:280px;" placeholder="Dán toàn bộ nội dung file main.tex cùng cấu trúc vào đây..."></textarea>
+    <div class="toolbar" style="justify-content:flex-end; margin:12px 0 0;">
+      <button id="btnClosePasteModal">Hủy</button>
+      <button class="primary" id="btnConfirmPasteMain">Lưu mẫu này</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  const LS_KEY = "primath_studio_state_v1";
+
+  const META_FIELDS = [
+    ["headerTrai", "Header trái"],
+    ["headerPhai", "Header phải / bản quyền"],
+    ["donViChuQuan", "Đơn vị chủ quản"],
+    ["tenTruongHoacKy", "Trường / Cơ sở"],
+    ["kyThi", "Tên kỳ thi"],
+    ["tenDeThi", "Tên đề / năm học"],
+    ["monThi", "Môn thi"],
+    ["thoiLuong", "Thời gian làm bài"],
+    ["maDeBatDau", "Mã đề bắt đầu"],
+    ["footerTrai", "Footer trái"],
+    ["watermarkChu", "Chữ watermark"],
+  ];
+
+  const FLAG_FIELDS = [
+    ["hienloigiai", "Hiện lời giải (khi CheDoXuat=3)"],
+    ["hienDapAnTrucTiep", "Tô đáp án trực tiếp (CheDoXuat=3)"],
+    ["hienBangDapAn", "Hiện bảng đáp án cuối đề"],
+    ["hienWatermark", "Hiện watermark nền"],
+    ["hienKhungThiSinh", "Hiện khung Họ tên / SBD"],
+    ["hienOKetQua", "Hiện 4 ô kết quả Phần III"],
+    ["themDauChamPhuongAn", "Thêm dấu chấm cuối A/B/C/D"],
+    ["resetCauMoiPhan", "Đánh số lại từ Câu 1 mỗi phần"],
+    ["resetTrangMoiDe", "Đánh số lại từ Trang 1 mỗi đề"],
+  ];
+
+  const COLOR_LABELS = {
+    themeMain: "Màu chính",
+    themeDeep: "Màu đậm",
+    themeMid: "Màu trung tính",
+    barBg: "Nền thanh tiêu đề",
+    tblHeaderBg: "Nền tiêu đề bảng",
+    rowOddFill: "Nền hàng lẻ (a, c)",
+    rowEvenFill: "Nền hàng chẵn (b, d)",
+    gridLine: "Đường viền",
+    themeAccent: "Màu nhấn",
+    ansHighlight: "Đáp án đúng",
+  };
+
+  const DEFAULT_MAIN_TEX = [
+    "\\PassOptionsToPackage{table,svgnames}{xcolor}",
+    "\\documentclass[12pt,a4paper]{article}",
+    "\\usepackage[utf8]{vietnam}",
+    "\\usepackage{amsmath,amssymb,mathrsfs}",
+    "\\usepackage{array,multirow,makecell,tabularx}",
+    "\\usepackage{fancyhdr}",
+    "\\usepackage{refcount}",
+    "\\usepackage[loigiai]{ex_test}",
+    "\\usetikzlibrary{calc,positioning,arrows.meta,shapes.geometric,angles,quotes}",
+    "\\IfFileExists{tkz-tab.sty}{\\usepackage{tkz-tab}}{}",
+    "",
+    "% Mẫu khung tối giản — Hãy bấm '+ Nạp file main*.tex' để nạp M1.tex hoặc các mẫu khác cùng cấu trúc!",
+    "\\newcommand{\\headerTrai}{GV: Tên Giáo Viên}",
+    "\\newcommand{\\headerPhai}{\\copyright~2026 All rights reserved.}",
+    "\\newcommand{\\donViChuQuan}{SỞ GD\\&ĐT ...}",
+    "\\newcommand{\\tenTruongHoacKy}{TRƯỜNG THPT ...}",
+    "\\newcommand{\\ghiChuTrang}{Đề thi gồm có \\layTongTrangDe\\ trang}",
+    "\\newcommand{\\kyThi}{KHẢO SÁT CHẤT LƯỢNG ÔN TN THPT}",
+    "\\newcommand{\\tenDeThi}{LẦN THỨ 1 - NĂM HỌC 2026-2027}",
+    "\\newcommand{\\monThi}{Môn: TOÁN}",
+    "\\newcommand{\\thoiLuong}{Thời gian: 90 phút, không kể thời gian phát đề}",
+    "\\newcommand{\\maDeBatDau}{1001}",
+    "\\newcommand{\\maDeHienTai}{\\maDeBatDau}",
+    "\\newcommand{\\footerTrai}{\\LaTeX: PriMath}",
+    "\\newcommand{\\watermarkChu}{TIKZ}",
+    "\\newcommand{\\CheDoXuat}{2}",
+    "",
+    "\\newif\\ifhienloigiai         \\hienloigiaitrue",
+    "\\newif\\ifhienDapAnTrucTiep   \\hienDapAnTrucTieptrue",
+    "\\newif\\ifhienBangDapAn       \\hienBangDapAntrue",
+    "\\newif\\ifhienWatermark       \\hienWatermarktrue",
+    "\\newif\\ifhienKhungThiSinh    \\hienKhungThiSinhtrue",
+    "\\newif\\ifhienOKetQua         \\hienOKetQuatrue",
+    "\\newif\\ifthemDauChamPhuongAn \\themDauChamPhuongAnfalse",
+    "\\newif\\ifresetCauMoiPhan     \\resetCauMoiPhantrue",
+    "\\newif\\ifresetTrangMoiDe     \\resetTrangMoiDetrue",
+    "",
+    "\\definecolor{themeMain}{RGB}{15,88,82}",
+    "\\definecolor{themeDeep}{RGB}{8,52,48}",
+    "\\definecolor{themeMid}{RGB}{46,138,128}",
+    "\\definecolor{barBg}{RGB}{236,248,246}",
+    "\\definecolor{tblHeaderBg}{RGB}{212,238,234}",
+    "\\definecolor{rowOddFill}{RGB}{243,251,249}",
+    "\\definecolor{rowEvenFill}{RGB}{252,255,254}",
+    "\\definecolor{gridLine}{RGB}{176,214,208}",
+    "\\definecolor{themeAccent}{RGB}{198,108,52}",
+    "\\definecolor{ansHighlight}{RGB}{198,54,48}",
+    "",
+    "\\begin{document}",
+    "\t\\BienDichHangLoat{",
+    "\t\tdata/DE1",
+    "\t}",
+    "\\end{document}",
+  ].join("\n");
+
+  const RAW_SAMPLE_EXAM = [
+    "\\documentclass{article}",
+    "\\begin{document}",
+    "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
+    "Câu 1. %[2D1N1-1] Tập xác định của hàm số y = 1/(x - 2) là gì? Biết x ≠ 2 và x ∈ ℝ.",
+    "A. ℝ",
+    "*B. ℝ \\ {2}",
+    "C. (2; +∞)",
+    "D. (−∞; 2)",
+    "Lời giải: Điều kiện x − 2 ≠ 0 ⇔ x ≠ 2.",
+    "",
+    "Câu 2. Giá trị nhỏ nhất của hàm số $y = x^2 - 2x + 3$ trên ℝ bằng:",
+    "\\choicex",
+    "{$0$}",
+    "{\\True $2$}",
+    "{$3$}",
+    "{$-1$}",
+    "\\loigiai{Ta có $y = (x-1)^2 + 2 ≥ 2$.}",
+    "",
+    "PHẦN II. Đúng sai",
+    "\\begin{ex}%[2D1H2-1]",
+    "Cho hàm số $y = x^3 - 3x$.",
+    "\\choiceTFt",
+    "{\\True $y' = 3x^2 - 3$}",
+    "{Hàm số đồng biến trên $\\mathbb{R}$}",
+    "{\\True Hàm số đạt cực đại tại $x = -1$}",
+    "{$y(2) = 5$}",
+    "\\loigiai{Xét dấu $y' = 3(x^2-1)$ suy ra a, c đúng; b, d sai.}",
+    "\\end{ex}",
+    "",
+    "PHẦN III. Trả lời ngắn",
+    "\\begin{ex}%[2D1V3-1]",
+    "Chu vi nhỏ nhất của tam giác là $4\\sqrt{3}+2\\sqrt{6} ≈ 11.83$ (làm tròn hàng phần mười).",
+    "\\shortans[oly]{$11.8$}",
+    "\\loigiai{Kết quả gần đúng $11{,}8$.}",
+    "\\end{ex}",
+    "\\hetde",
+    "\\bangdapan",
+    "\\end{document}",
+  ].join("\n");
+
+  const defaultState = {
+    templates: [
+      { id: "tpl_default", name: "Khung mẫu mặc định (hãy nạp M1.tex)", content: DEFAULT_MAIN_TEX },
+    ],
+    activeTplId: "tpl_default",
+    exams: [
+      { id: "ex_1", name: "DE1", code: "", include: true, raw: RAW_SAMPLE_EXAM, norm: "" },
+    ],
+    activeExamId: "ex_1",
+    previewExamId: "ex_1",
+  };
+
+  let state = loadState();
+  let parsedMain = { meta: {}, flags: {}, colors: {}, cheDoXuat: "2" };
+
+  const $ = (id) => document.getElementById(id);
+  const uid = (p) => p + "_" + Math.random().toString(36).slice(2, 9);
+
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function escHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function saveState() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function loadState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(LS_KEY));
+      if (s && Array.isArray(s.templates) && s.templates.length && Array.isArray(s.exams)) return s;
+    } catch (_) {}
+    return structuredClone(defaultState);
+  }
+
+  function getActiveTpl() {
+    return state.templates.find((t) => t.id === state.activeTplId) || state.templates[0];
+  }
+
+  function getActiveExam() {
+    return state.exams.find((e) => e.id === state.activeExamId) || state.exams[0] || null;
+  }
+
+  /* ==================== BRACE-BALANCED LATEX HELPERS ==================== */
+  function readBalanced(str, startIdx) {
+    if (str[startIdx] !== "{") return null;
+    let depth = 0;
+    for (let i = startIdx; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === "\\") { i++; continue; }
+      if (ch === "{") depth++;
+      else if (ch === "}") {
+        depth--;
+        if (depth === 0) return { content: str.slice(startIdx + 1, i), start: startIdx, end: i + 1 };
+      }
+    }
+    return null;
+  }
+
+  function findNewCommand(tex, name) {
+    const re = new RegExp("\\\\newcommand\\*?\\{\\\\" + name + "\\}\\s*");
+    const m = re.exec(tex);
+    if (!m) return null;
+    let pos = m.index + m[0].length;
+    while (pos < tex.length && /\s/.test(tex[pos])) pos++;
+    return readBalanced(tex, pos);
+  }
+
+  function setNewCommand(tex, name, value) {
+    const span = findNewCommand(tex, name);
+    if (!span) return tex;
+    return tex.slice(0, span.start + 1) + value + tex.slice(span.end - 1);
+  }
+
+  function stripLineComment(line) {
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === "\\") { i++; continue; }
+      if (line[i] === "%") return line.slice(0, i);
+    }
+    return line;
+  }
+
+  function rgbToHex(r, g, b) {
+    const clamp = (n) => Math.max(0, Math.min(255, Number(n) || 0));
+    return "#" + [clamp(r), clamp(g), clamp(b)].map((n) => n.toString(16).padStart(2, "0")).join("");
+  }
+
+  function hexToRgbStr(hex) {
+    const h = hex.replace("#", "");
+    if (h.length !== 6) return "15,88,82";
+    return `${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)}`;
+  }
+
+  function latexTextPreview(s) {
+    return escHtml(
+      String(s ?? "")
+        .replace(/\\copyright~?/g, "© ")
+        .replace(/\\LaTeX/g, "LaTeX")
+        .replace(/\\layTongTrangDe\\?/g, "6")
+        .replace(/\\&/g, "&")
+        .replace(/~/g, " ")
+        .replace(/\\ /g, " ")
+    );
+  }
+
+  /* ==================== TAB 1: MAIN.TEX PARSER & UI ==================== */
+  function parseMainTex(tex) {
+    const meta = {};
+    META_FIELDS.forEach(([k]) => {
+      const span = findNewCommand(tex, k);
+      if (span) meta[k] = span.content;
+    });
+
+    const cd = findNewCommand(tex, "CheDoXuat");
+    const cheDoXuat = cd ? cd.content.trim() : "2";
+
+    const flags = {};
+    FLAG_FIELDS.forEach(([k]) => {
+      const re = new RegExp("\\\\newif\\\\if" + k + "\\s+\\\\" + k + "(true|false)");
+      const m = re.exec(tex);
+      if (m) flags[k] = m[1] === "true";
+    });
+
+    const colors = {};
+    const cRe = /\\definecolor\{([^}]+)\}\{RGB\}\{\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\}/g;
+    let cm;
+    while ((cm = cRe.exec(tex)) !== null) {
+      colors[cm[1]] = { r: +cm[2], g: +cm[3], b: +cm[4], hex: rgbToHex(cm[2], cm[3], cm[4]) };
+    }
+    return { meta, flags, colors, cheDoXuat };
+  }
+
+  function applyParsedToMainTex(tex, parsed) {
+    let out = tex;
+    for (const [k, v] of Object.entries(parsed.meta)) {
+      out = setNewCommand(out, k, v);
+    }
+    out = setNewCommand(out, "CheDoXuat", parsed.cheDoXuat);
+    for (const [k, v] of Object.entries(parsed.flags)) {
+      const re = new RegExp("(\\\\newif\\\\if" + k + "\\s+\\\\" + k + ")(true|false)");
+      out = out.replace(re, "$1" + (v ? "true" : "false"));
+    }
+    for (const [name, c] of Object.entries(parsed.colors)) {
+      const re = new RegExp("(\\\\definecolor\\{" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\}\\{RGB\\}\\{)[^}]+(\\})");
+      out = out.replace(re, "$1" + hexToRgbStr(c.hex) + "$2");
+    }
+    if ($("optAutoSyncBatch").checked) {
+      out = syncBatchInMain(out);
+    }
+    return out;
+  }
+
+  function syncBatchInMain(tex) {
+    const useData = $("optUseDataDir").checked;
+    const included = state.exams.filter((e) => e.include && e.name.trim());
+    const entries = included.map((e) => {
+      const path = (useData ? "data/" : "") + e.name.trim().replace(/\.tex$/i, "");
+      return e.code.trim() ? `${e.code.trim()}:${path}` : path;
+    });
+    const re = /\\BienDichHangLoat\s*/;
+    const m = re.exec(tex);
+    if (!m) return tex;
+    const pos = m.index + m[0].length;
+    const span = readBalanced(tex, pos);
+    if (!span) return tex;
+    const body = entries.length ? "\n\t\t" + entries.join(",\n\t\t") + "\n\t" : "\n\t\t% Chưa có đề nào được bật\n\t";
+    return tex.slice(0, span.start + 1) + body + tex.slice(span.end - 1);
+  }
+
+  function checkMainCompat(tex) {
+    const checks = [
+      ["ex_test", /\\usepackage(?:\[[^\]]*\])?\{ex_test\}/.test(tex)],
+      ["\\BienDichHangLoat", /\\BienDichHangLoat/.test(tex)],
+      ["\\phanI", /\\newcommand\{\\phanI\}/.test(tex) || /\\phanI/.test(tex)],
+      ["\\definecolor RGB", /\\definecolor\{[^}]+\}\{RGB\}/.test(tex)],
+    ];
+    const okCount = checks.filter((c) => c[1]).length;
+    const el = $("mainCompatStatus");
+    if (okCount === checks.length) {
+      el.className = "badge ok";
+      el.textContent = "Tương thích đầy đủ (" + okCount + "/" + checks.length + ")";
+    } else {
+      el.className = "badge warn";
+      el.textContent = "Khớp " + okCount + "/" + checks.length + " thành phần";
+    }
+  }
+
+  function renderMainUI() {
+    const sel = $("tplSelect");
+    sel.innerHTML = state.templates
+      .map((t) => `<option value="${escHtml(t.id)}" ${t.id === state.activeTplId ? "selected" : ""}>${escHtml(t.name)}</option>`)
+      .join("");
+
+    const tpl = getActiveTpl();
+    parsedMain = parseMainTex(tpl.content);
+    $("mainRawEditor").value = tpl.content;
+    checkMainCompat(tpl.content);
+
+    // Metadata fields
+    $("mainFieldsWrap").innerHTML = META_FIELDS.map(([k, label]) => {
+      const has = Object.prototype.hasOwnProperty.call(parsedMain.meta, k);
+      const val = has ? parsedMain.meta[k] : "";
+      return `<div class="field">
+        <label>${escHtml(label)} <code>\\${k}</code></label>
+        <input type="text" data-meta="${k}" value="${escHtml(val)}" ${has ? "" : 'disabled placeholder="Không có trong mẫu"'} />
+      </div>`;
+    }).join("");
+
+    $("mainFieldsWrap").querySelectorAll("input[data-meta]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        parsedMain.meta[inp.dataset.meta] = inp.value;
+        syncFormToActiveMain();
+      });
+    });
+
+    // CheDoXuat
+    $("cheDoXuat").value = ["1", "2", "3"].includes(parsedMain.cheDoXuat) ? parsedMain.cheDoXuat : "2";
+
+    // Flags
+    $("flagsWrap").innerHTML = FLAG_FIELDS.map(([k, label]) => {
+      const has = Object.prototype.hasOwnProperty.call(parsedMain.flags, k);
+      const checked = has ? parsedMain.flags[k] : false;
+      return `<label class="chk" style="${has ? "" : "opacity:0.45"}">
+        <input type="checkbox" data-flag="${k}" ${checked ? "checked" : ""} ${has ? "" : "disabled"} />
+        <span>${escHtml(label)}</span>
+      </label>`;
+    }).join("");
+    $("flagsWrap").querySelectorAll("input[data-flag]").forEach((inp) => {
+      inp.addEventListener("change", () => {
+        parsedMain.flags[inp.dataset.flag] = inp.checked;
+        syncFormToActiveMain();
+      });
+    });
+
+    // Colors
+    const colorKeys = Object.keys(parsedMain.colors);
+    $("colorsWrap").innerHTML = colorKeys.length
+      ? colorKeys.map((k) => {
+          const hex = parsedMain.colors[k].hex;
+          return `<div class="color-item">
+            <input type="color" data-color="${escHtml(k)}" value="${hex}" />
+            <div>
+              <strong>${escHtml(COLOR_LABELS[k] || k)}</strong>
+              <div class="muted">${escHtml(k)}</div>
+            </div>
+          </div>`;
+        }).join("")
+      : `<div class="muted">Không tìm thấy khai báo \\definecolor{...}{RGB}{...} trong mẫu này.</div>`;
+
+    $("colorsWrap").querySelectorAll("input[data-color]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        parsedMain.colors[inp.dataset.color].hex = inp.value;
+        syncFormToActiveMain();
+      });
+    });
+
+    renderMainPreview();
+  }
+
+  function syncFormToActiveMain() {
+    const tpl = getActiveTpl();
+    tpl.content = applyParsedToMainTex(tpl.content, parsedMain);
+    $("mainRawEditor").value = tpl.content;
+    saveState();
+    renderMainPreview();
+    renderZipTree();
+  }
+
+  function getColor(name, fallback) {
+    return parsedMain.colors[name]?.hex || fallback;
+  }
+
+  function renderMainPreview() {
+    const cMain = getColor("themeMain", "#0f5852");
+    const cDeep = getColor("themeDeep", "#083430");
+    const cMid = getColor("themeMid", "#2e8a80");
+    const cBg = getColor("barBg", "#ecf8f6");
+    const cAcc = getColor("themeAccent", "#c66c34");
+    const m = parsedMain.meta;
+    const showWM = parsedMain.flags.hienWatermark !== false;
+    const showSt = parsedMain.flags.hienKhungThiSinh !== false;
+
+    $("mainPreviewBox").innerHTML = `
+      ${showWM ? `<div class="pv-watermark" style="color:${cMain};">${latexTextPreview(m.watermarkChu || "TIKZ")}</div>` : ""}
+      <div class="pv-header" style="border-color:${cMain};">
+        <span class="pv-header-tag" style="background:${cMain};">
+          <span style="color:${cAcc};">|</span> ${latexTextPreview(m.headerTrai || "GV: ...")}
+        </span>
+        <span style="color:${cMain}; font-weight:700;">${latexTextPreview(m.headerPhai || "")}</span>
+      </div>
+      <div class="pv-banner">
+        <div>
+          <div style="font-weight:700; color:${cMain};">${latexTextPreview(m.donViChuQuan || "")}</div>
+          <div style="font-weight:700; color:${cDeep};">${latexTextPreview(m.tenTruongHoacKy || "")}</div>
+          <div style="font-style:italic; color:${cMid}; font-size:11.5px;">(Đề thi gồm có 6 trang)</div>
+        </div>
+        <div>
+          <div style="font-weight:700; color:${cMain};">${latexTextPreview(m.kyThi || "")}</div>
+          <div style="font-weight:700; color:${cDeep};">${latexTextPreview(m.tenDeThi || "")}</div>
+          <div style="font-weight:700; color:${cMain};">${latexTextPreview(m.monThi || "")}</div>
+          <div style="font-style:italic; color:${cDeep}; font-size:11.5px;">${latexTextPreview(m.thoiLuong || "")}</div>
+        </div>
+      </div>
+      ${showSt ? `<div class="pv-student">
+        <span style="flex:1;"><strong>Họ và tên thí sinh:</strong> ..............................</span>
+        <span><strong>SBD:</strong> ...........</span>
+        <span class="pv-made-box" style="border-color:${cMain}; color:${cDeep};">Mã đề: <span style="color:${cMain};">${escHtml(m.maDeBatDau || "1001")}</span></span>
+      </div>` : ""}
+      <div class="pv-footer" style="background:${cBg}; border-color:${cMain}; border-left:5px solid ${cAcc}; color:${cDeep};">
+        <span>${latexTextPreview(m.footerTrai || "")} <span style="color:${cAcc};">//</span> ${latexTextPreview(m.monThi || "")}</span>
+        <span class="pv-page-chip" style="background:${cMain}; border-top:2px solid ${cAcc};">Trang 1 / 6</span>
+      </div>
+    `;
+  }
+
+  /* ==================== TAB 2: NORMALIZER ==================== */
+  function protectEnvs(text, envNames) {
+    const store = [];
+    let out = text;
+    for (const env of envNames) {
+      const beginTok = "\\begin{" + env + "}";
+      const endTok = "\\end{" + env + "}";
+      let res = "";
+      let idx = 0;
+      while (idx < out.length) {
+        const b = out.indexOf(beginTok, idx);
+        if (b === -1) { res += out.slice(idx); break; }
+        let depth = 0;
+        let p = b;
+        let endPos = -1;
+        while (p < out.length) {
+          const nb = out.indexOf(beginTok, p);
+          const ne = out.indexOf(endTok, p);
+          if (ne === -1) break;
+          if (nb !== -1 && nb < ne) { depth++; p = nb + beginTok.length; }
+          else {
+            depth--;
+            p = ne + endTok.length;
+            if (depth === 0) { endPos = p; break; }
+          }
+        }
+        if (endPos === -1) { res += out.slice(idx); break; }
+        res += out.slice(idx, b);
+        const key = `@@PM_PROTECT_${store.length}@@`;
+        store.push(out.slice(b, endPos));
+        res += key;
+        idx = endPos;
+      }
+      out = res;
+    }
+    return {
+      text: out,
+      restore: (s) => s.replace(/@@PM_PROTECT_(\d+)@@/g, (_, i) => store[+i] ?? ""),
+    };
+  }
+
+  const UNICODE_TYPO = [
+    [/[\u200B\u200C\u200D\uFEFF]/g, ""],
+    [/\u00A0/g, " "],
+    [/[“”]/g, '"'],
+    [/[‘’]/g, "'"],
+    [/—/g, "---"],
+    [/–/g, "--"],
+    [/…/g, "\\ldots "],
+    [/−/g, "-"],
+  ];
+
+  const UNICODE_MATH = {
+    "≤": "\\le ",
+    "≥": "\\ge ",
+    "≠": "\\ne ",
+    "∞": "\\infty ",
+    "±": "\\pm ",
+    "×": "\\times ",
+    "·": "\\cdot ",
+    "∈": "\\in ",
+    "∉": "\\notin ",
+    "⊂": "\\subset ",
+    "⊃": "\\supset ",
+    "∪": "\\cup ",
+    "∩": "\\cap ",
+    "∅": "\\varnothing ",
+    "∀": "\\forall ",
+    "∃": "\\exists ",
+    "⇔": "\\Leftrightarrow ",
+    "⇒": "\\Rightarrow ",
+    "→": "\\to ",
+    "≈": "\\approx ",
+    "ℝ": "\\mathbb{R}",
+    "ℤ": "\\mathbb{Z}",
+    "ℕ": "\\mathbb{N}",
+    "ℚ": "\\mathbb{Q}",
+    "°": "^{\\circ}",
+    "′": "'",
+    "⊥": "\\perp ",
+    "∥": "\\parallel ",
+    "△": "\\triangle ",
+    "∠": "\\widehat ",
+  };
+
+  function replaceUnicodeSmart(text) {
+    let count = 0;
+    let out = text;
+    for (const [re, rep] of UNICODE_TYPO) {
+      out = out.replace(re, () => { count++; return rep; });
+    }
+    // Math Unicode replacement: wrap in $...$ only if outside math mode
+    const keys = Object.keys(UNICODE_MATH);
+    const mathRe = new RegExp("[" + keys.join("") + "]", "g");
+    let res = "";
+    let inMath = false;
+    for (let i = 0; i < out.length; i++) {
+      const ch = out[i];
+      if (ch === "\\" && i + 1 < out.length) {
+        res += ch + out[i + 1];
+        i++;
+        continue;
+      }
+      if (ch === "$") {
+        if (out[i + 1] === "$") { res += "$$"; i++; continue; }
+        inMath = !inMath;
+        res += ch;
+        continue;
+      }
+      if (UNICODE_MATH[ch]) {
+        count++;
+        const rep = UNICODE_MATH[ch].trimEnd();
+        res += inMath ? (rep + (/[a-zA-Z]$/.test(rep) && /[a-zA-Z]/.test(out[i + 1] || "") ? " " : "")) : `$${rep}$`;
+      } else {
+        res += ch;
+      }
+    }
+    return { text: res, count };
+  }
+
+  function cleanShortAnsValue(raw) {
+    let v = String(raw ?? "").trim();
+    v = v.replace(/\$/g, "");
+    v = v.replace(/\{\s*,\s*\}/g, ",");
+    v = v.replace(/\s+/g, "");
+    // Convert decimal dot to Vietnamese comma for simple numeric values
+    if (/^-?\d+\.\d+$/.test(v)) v = v.replace(".", ",");
+    return v;
+  }
+
+  function normalizeShortAnsCommands(tex) {
+    let count = 0;
+    let out = "";
+    let i = 0;
+    while (i < tex.length) {
+      const idx = tex.indexOf("\\shortans", i);
+      if (idx === -1) { out += tex.slice(i); break; }
+      const nextCh = tex[idx + 9] || "";
+      if (/[a-zA-Z]/.test(nextCh) && nextCh !== "x") {
+        out += tex.slice(i, idx + 9);
+        i = idx + 9;
+        continue;
+      }
+      out += tex.slice(i, idx);
+      let p = idx + 9;
+      if (tex[p] === "x") { p++; count++; }
+      while (p < tex.length && /\s/.test(tex[p])) p++;
+      if (tex[p] === "[") {
+        const closeB = tex.indexOf("]", p);
+        if (closeB !== -1) { p = closeB + 1; count++; }
+      }
+      while (p < tex.length && /\s/.test(tex[p])) p++;
+      const span = readBalanced(tex, p);
+      if (!span) { out += tex.slice(idx, p); i = p; continue; }
+      const cleaned = cleanShortAnsValue(span.content);
+      if (cleaned !== span.content) count++;
+      out += `\\shortans{${cleaned}}`;
+      i = span.end;
+    }
+    return { text: out, count };
+  }
+
+  function trimDotsInChoice(tex) {
+    let out = "";
+    let i = 0;
+    while (i < tex.length) {
+      const idx = tex.indexOf("\\choice", i);
+      if (idx === -1) { out += tex.slice(i); break; }
+      const after = tex.slice(idx + 7);
+      if (after.startsWith("TF") || /^[a-zA-Z]/.test(after)) {
+        out += tex.slice(i, idx + 7);
+        i = idx + 7;
+        continue;
+      }
+      out += tex.slice(i, idx + 7);
+      let p = idx + 7;
+      let args = [];
+      let valid = true;
+      for (let k = 0; k < 4; k++) {
+        while (p < tex.length && /\s/.test(tex[p])) p++;
+        const sp = readBalanced(tex, p);
+        if (!sp) { valid = false; break; }
+        args.push(sp.content.trim().replace(/\.$/, ""));
+        p = sp.end;
+      }
+      if (!valid) { i = idx + 7; continue; }
+      out += "\n\t" + args.map((a) => `{${a}}`).join("\n\t");
+      i = p;
+    }
+    return out;
+  }
+
+  function convertRawQuestionBlock(body) {
+    // Convert plain text MC options A. ... B. ... C. ... D. ... if no \choice exists
+    let text = body;
+    let ansLine = "";
+    const lgMatch = text.match(/\n\s*(?:Lời giải|Hướng dẫn giải|Hướng dẫn|HD)\s*[:.]\s*([\s\S]*)$/i);
+    let loigiai = "";
+    if (lgMatch) {
+      loigiai = lgMatch[1].trim();
+      text = text.slice(0, lgMatch.index).trim();
+    }
+    if (!/\\choice|\\choiceTF|\\shortans/.test(text)) {
+      const mcRe = /(?:^|\n)\s*(\*?)\s*A\.\s*([^\n]+)\n\s*(\*?)\s*B\.\s*([^\n]+)\n\s*(\*?)\s*C\.\s*([^\n]+)\n\s*(\*?)\s*D\.\s*([^\n]+)\s*$/;
+      const m = text.match(mcRe);
+      if (m) {
+        const stem = text.slice(0, m.index).trim();
+        const opts = [1, 3, 5, 7].map((i) => (m[i] ? "\\True " : "") + m[i + 1].trim());
+        text = `${stem}\n\t\\choice\n\t{${opts[0]}}\n\t{${opts[1]}}\n\t{${opts[2]}}\n\t{${opts[3]}}`;
+      } else {
+        const daRe = /(?:^|\n)\s*(?:Đáp án|Đáp số)\s*[:.]\s*\$?([-\d.,]+)\$?\s*$/i;
+        const dm = text.match(daRe);
+        if (dm) {
+          text = text.slice(0, dm.index).trim() + `\n\t\\shortans{${cleanShortAnsValue(dm[1])}}`;
+        }
+      }
+    }
+    if (loigiai && !/\\loigiai/.test(text)) {
+      text += `\n\t\\loigiai{\n\t\t${loigiai}\n\t}`;
+    }
+    return text;
+  }
+
+  function convertPlainQuestions(text) {
+    // Wrap standalone "Câu 1." / "Bài 1." blocks outside \begin{ex}...\end{ex}
+    if (/\\begin\{ex\}/.test(text)) return text;
+    const lines = text.split("\n");
+    const out = [];
+    let buf = null;
+    let curTag = "";
+    const flush = () => {
+      if (buf !== null) {
+        const body = convertRawQuestionBlock(buf.join("\n").trim());
+        out.push(`\\begin{ex}${curTag}\n\t${body.replace(/\n/g, "\n\t")}\n\\end{ex}`);
+        buf = null;
+        curTag = "";
+      }
+    };
+    for (const line of lines) {
+      const phanMatch = line.match(/^\s*\\phan(I|II|III|IV)\s*$/);
+      if (phanMatch) { flush(); out.push(line.trim()); continue; }
+      const qMatch = line.match(/^\s*(?:Câu|Bài)\s+\d+\s*[:.]\s*(%\[[^\]]+\])?\s*(.*)$/i);
+      if (qMatch) {
+        flush();
+        curTag = qMatch[1] || "";
+        buf = [qMatch[2]];
+      } else if (buf !== null) {
+        buf.push(line);
+      } else {
+        out.push(line);
+      }
+    }
+    flush();
+    return out.join("\n");
+  }
+
+  function classifyExBlock(block) {
+    if (/\\choiceTF\b/.test(block)) return "TF";
+    if (/\\choice\b/.test(block)) return "MC";
+    if (/\\shortans\b/.test(block)) return "SA";
+    return "TL";
+  }
+
+  function autoGroupByType(text) {
+    const blocks = [];
+    const re = /\\begin\{ex\}[\s\S]*?\\end\{ex\}/g;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      blocks.push({ type: classifyExBlock(m[0]), code: m[0] });
+    }
+    if (!blocks.length) return text;
+    const groups = {
+      MC: ["\\phanI", blocks.filter((b) => b.type === "MC").map((b) => b.code)],
+      TF: ["\\phanII", blocks.filter((b) => b.type === "TF").map((b) => b.code)],
+      SA: ["\\phanIII", blocks.filter((b) => b.type === "SA").map((b) => b.code)],
+      TL: ["\\phanIV", blocks.filter((b) => b.type === "TL").map((b) => b.code)],
+    };
+    const parts = [];
+    for (const [tag, list] of Object.values(groups)) {
+      if (list.length) parts.push(tag + "\n" + list.join("\n\n"));
+    }
+    return parts.join("\n");
+  }
+
+  function normalizeExam(rawText) {
+    let text = String(rawText ?? "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    let stats = { unicodeFixed: 0, shortAnsFixed: 0 };
+
+    if ($("ruleStripPreamble").checked) {
+      const bd = text.indexOf("\\begin{document}");
+      if (bd !== -1) text = text.slice(bd + "\\begin{document}".length);
+      const ed = text.indexOf("\\end{document}");
+      if (ed !== -1) text = text.slice(0, ed);
+      text = text.replace(/^\s*\\(?:hetde|bangdapan|maketitle)\s*$/gm, "");
+    }
+
+    // Protect TikZ & tabular blocks from regex mangling
+    const prot = protectEnvs(text, ["tikzpicture", "tabular", "tabularx", "axis"]);
+    text = prot.text;
+
+    if ($("ruleSectionHeaders").checked) {
+      text = text.replace(/^\s*(?:\\section\*?\{)?\s*PHẦN\s*(?:I|1)\b[^\n]*$/gim, "\\phanI");
+      text = text.replace(/^\s*(?:\\section\*?\{)?\s*PHẦN\s*(?:II|2)\b[^\n]*$/gim, "\\phanII");
+      text = text.replace(/^\s*(?:\\section\*?\{)?\s*PHẦN\s*(?:III|3)\b[^\n]*$/gim, "\\phanIII");
+      text = text.replace(/^\s*(?:\\section\*?\{)?\s*PHẦN\s*(?:IV|4)\b[^\n]*$/gim, "\\phanIV");
+    }
+
+    if ($("ruleExTest").checked) {
+      text = text.replace(/\\choicex\b/g, "\\choice");
+      text = text.replace(/\\choiceTF(?:t|x)\b/g, "\\choiceTF");
+    }
+
+    if ($("ruleExEnv").checked) {
+      text = text.replace(/\\begin\{(?:cau|bt|bai)\}/g, "\\begin{ex}");
+      text = text.replace(/\\end\{(?:cau|bt|bai)\}/g, "\\end{ex}");
+      text = convertPlainQuestions(text);
+    }
+
+    if ($("ruleUnicode").checked) {
+      const u = replaceUnicodeSmart(text);
+      text = u.text;
+      stats.unicodeFixed = u.count;
+    }
+
+    if ($("ruleShortAns").checked) {
+      const sa = normalizeShortAnsCommands(text);
+      text = sa.text;
+      stats.shortAnsFixed = sa.count;
+    }
+
+    if ($("ruleTrimDots").checked) {
+      text = trimDotsInChoice(text);
+    }
+
+    if ($("ruleAutoGroup").checked) {
+      text = autoGroupByType(text);
+    }
+
+    text = prot.restore(text);
+
+    if ($("ruleWhitespace").checked) {
+      text = text
+        .split("\n")
+        .map((l) => l.replace(/[ \t]+$/g, ""))
+        .join("\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim() + "\n";
+    }
+
+    return { text, stats };
+  }
+
+  /* ==================== PARSER & LINTER (FOR TAB 3) ==================== */
+  function extractArgs(tex, startPos, count) {
+    const args = [];
+    let p = startPos;
+    for (let k = 0; k < count; k++) {
+      while (p < tex.length && /\s/.test(tex[p])) p++;
+      const sp = readBalanced(tex, p);
+      if (!sp) return null;
+      args.push(sp.content);
+      p = sp.end;
+    }
+    return { args, end: p };
+  }
+
+  function parseShortAnsTokens(val) {
+    const cleaned = val.replace(/\$/g, "").trim();
+    const tokens = [];
+    for (let i = 0; i < cleaned.length; i++) {
+      if (cleaned[i] === "{") {
+        const sp = readBalanced(cleaned, i);
+        if (sp) { tokens.push(sp.content); i = sp.end - 1; continue; }
+      }
+      if (!/\s/.test(cleaned[i])) tokens.push(cleaned[i]);
+    }
+    return tokens;
+  }
+
+  function parseExamQuestions(tex) {
+    const items = [];
+    let curPart = "I";
+    let counters = { MC: 0, TF: 0, SA: 0, TL: 0 };
+    const tokenRe = /\\phan(I|II|III|IV)\b|\\begin\{ex\}(%\[[^\]]*\])?([\s\S]*?)\\end\{ex\}/g;
+    let m;
+    while ((m = tokenRe.exec(tex)) !== null) {
+      if (m[1]) { curPart = m[1]; continue; }
+      const tag = (m[2] || "").replace(/^%/, "");
+      const body = m[3];
+      const lineNo = tex.slice(0, m.index).split("\n").length;
+      const q = { part: curPart, tag, lineNo, type: "TL", ans: "", rawAns: "", issues: [] };
+
+      const chTF = /\\choiceTF[tx]?\b/.exec(body);
+      const chMC = /\\choice(?:x)?\b(?!TF)/.exec(body);
+      const saM = /\\shortans[x]?(?:\[[^\]]*\])?\s*/.exec(body);
+
+      if (chTF) {
+        q.type = "TF";
+        counters.TF++;
+        q.num = counters.TF;
+        const res = extractArgs(body, chTF.index + chTF[0].length, 4);
+        if (!res) {
+          q.issues.push("Không đủ 4 cặp ngoặc nhọn { } cho \\choiceTF.");
+        } else {
+          const letters = ["a", "b", "c", "d"];
+          const tf = res.args.map((a) => /\\True\b/.test(a));
+          q.ans = tf.map((t, i) => letters[i] + (t ? "Đ" : "S")).join(" ");
+          q.tfArr = tf;
+        }
+      } else if (chMC) {
+        q.type = "MC";
+        counters.MC++;
+        q.num = counters.MC;
+        const res = extractArgs(body, chMC.index + chMC[0].length, 4);
+        if (!res) {
+          q.issues.push("Không đủ 4 cặp ngoặc nhọn { } cho \\choice.");
+        } else {
+          const letters = ["A", "B", "C", "D"];
+          const trues = res.args.map((a, i) => (/\\True\b/.test(a) ? letters[i] : null)).filter(Boolean);
+          q.ans = trues.join(", ") || "—";
+          if (trues.length !== 1) q.issues.push(`Có ${trues.length} lệnh \\True (cần đúng 1).`);
+        }
+      } else if (saM) {
+        q.type = "SA";
+        counters.SA++;
+        q.num = counters.SA;
+        const sp = readBalanced(body, saM.index + saM[0].length);
+        if (!sp) {
+          q.issues.push("Lỗi ngoặc nhọn tại \\shortans.");
+        } else {
+          const toks = parseShortAnsTokens(sp.content);
+          q.rawAns = sp.content.trim();
+          q.ans = toks.slice(0, 4).join("");
+          q.tokens = toks;
+          if (!toks.length) q.issues.push("\\shortans đang để trống.");
+          if (toks.length > 4) q.issues.push(`Đáp án ngắn dài ${toks.length} ký tự (khung M1 chỉ có 4 ô).`);
+          if (/\s|\\frac/.test(sp.content)) q.issues.push("\\shortans chứa khoảng trắng hoặc lệnh phân số.");
+        }
+      } else {
+        q.type = "TL";
+        counters.TL++;
+        q.num = counters.TL;
+        q.ans = "Tự luận";
+      }
+
+      // Check $ parity inside ex block (ignoring escaped \$ and comments)
+      const bodyClean = body.split("\n").map(stripLineComment).join("\n").replace(/\$\$/g, "");
+      let dollarCount = 0;
+      for (let i = 0; i < bodyClean.length; i++) {
+        if (bodyClean[i] === "\\") { i++; continue; }
+        if (bodyClean[i] === "$") dollarCount++;
+      }
+      if (dollarCount % 2 !== 0) q.issues.push(`Lẻ dấu $ (${dollarCount} dấu) trong câu này.`);
+
+      items.push(q);
+    }
+    return { items, counters };
+  }
+
+  function lintExam(name, tex, mainTex) {
+    const msgs = [];
+    const cleanLines = tex.split("\n").map(stripLineComment);
+    const clean = cleanLines.join("\n");
+
+    // Brace balance
+    let depth = 0;
+    for (let i = 0; i < clean.length; i++) {
+      if (clean[i] === "\\") { i++; continue; }
+      if (clean[i] === "{") depth++;
+      else if (clean[i] === "}") {
+        depth--;
+        if (depth < 0) { msgs.push({ level: "err", text: `[${name}] Dư dấu đóng ngoặc nhọn } ở khoảng dòng ${clean.slice(0, i).split("\n").length}.` }); break; }
+      }
+    }
+    if (depth > 0) msgs.push({ level: "err", text: `[${name}] Thiếu ${depth} dấu đóng ngoặc nhọn }.` });
+
+    // Environment balance
+    const envStack = [];
+    const envRe = /\\(begin|end)\{([^}]+)\}/g;
+    let em;
+    while ((em = envRe.exec(clean)) !== null) {
+      if (em[1] === "begin") envStack.push(em[2]);
+      else {
+        const last = envStack.pop();
+        if (last !== em[2]) {
+          msgs.push({ level: "err", text: `[${name}] Môi trường không khớp: mở \\begin{${last || "không có"}} nhưng đóng \\end{${em[2]}}. ` });
+        }
+      }
+    }
+    if (envStack.length) msgs.push({ level: "err", text: `[${name}] Chưa đóng môi trường: ${envStack.join(", ")}.` });
+
+    // Remaining Unicode math chars
+    const uBad = clean.match(/[≤≥≠∞±×·∈∉⊂⊃∪∩∅∀∃⇔⇒→ℝℤℕℚ−]/g);
+    if (uBad) msgs.push({ level: "warn", text: `[${name}] Còn ${uBad.length} ký tự Unicode toán (${[...new Set(uBad)].join(" ")}) có thể lỗi khi chạy pdflatex.` });
+
+    // tkz-tab check
+    if (/\\tkzTabInit/.test(clean) && !/tkz-tab/.test(mainTex)) {
+      msgs.push({ level: "warn", text: `[${name}] Đề dùng bảng biến thiên (tkzTabInit) nhưng file main.tex chưa nạp gói tkz-tab.` });
+    }
+
+    const parsed = parseExamQuestions(tex);
+    parsed.items.forEach((q) => {
+      q.issues.forEach((iss) => {
+        msgs.push({ level: /Không đủ|Lẻ dấu|trống/.test(iss) ? "err" : "warn", text: `[${name} • Câu ${q.num} (${q.type}, dòng ${q.lineNo})] ${iss}` });
+      });
+    });
+
+    return { msgs, parsed };
+  }
+
+  function renderExamList() {
+    $("examListWrap").innerHTML = state.exams.map((e) => {
+      const text = e.norm || e.raw;
+      const c = parseExamQuestions(text).counters;
+      return `<div class="exam-pill ${e.id === state.activeExamId ? "active" : ""}" data-id="${e.id}">
+        <div>
+          ${escHtml(e.name)}${e.code ? ` <span class="badge" style="padding:1px 6px;">${escHtml(e.code)}</span>` : ""}
+          <small>MC:${c.MC} • TF:${c.TF} • SA:${c.SA} ${e.include ? "" : "• (Đã ẩn)"}</small>
+        </div>
+        <span style="font-size:11px; color:${e.norm ? "var(--ok)" : "var(--muted)"};">${e.norm ? "Đã chuẩn hóa" : "Chưa chạy"}</span>
+      </div>`;
+    }).join("");
+
+    $("examListWrap").querySelectorAll(".exam-pill").forEach((el) => {
+      el.addEventListener("click", () => {
+        state.activeExamId = el.dataset.id;
+        saveState();
+        renderExamUI();
+      });
+    });
+  }
+
+  function renderExamUI() {
+    renderExamList();
+    const ex = getActiveExam();
+    if (!ex) {
+      $("examInput").value = "";
+      $("examOutput").value = "";
+      $("examStats").innerHTML = `<span class="badge">Chưa có đề nào</span>`;
+      return;
+    }
+    $("activeExamName").value = ex.name;
+    $("activeExamCode").value = ex.code || "";
+    $("activeExamInclude").checked = ex.include !== false;
+    $("examInput").value = ex.raw || "";
+    $("examOutput").value = ex.norm || "";
+    const curText = ex.norm || ex.raw || "";
+    const { counters } = parseExamQuestions(curText);
+    $("examStats").innerHTML = `
+      <span class="badge">Phần I (MC): ${counters.MC} câu</span>
+      <span class="badge">Phần II (TF): ${counters.TF} câu</span>
+      <span class="badge">Phần III (SA): ${counters.SA} câu</span>
+      ${counters.TL ? `<span class="badge">Phần IV (TL): ${counters.TL} câu</span>` : ""}
+    `;
+    renderZipTree();
+  }
+
+  function renderCheckTab() {
+    const mainTex = getActiveTpl().content;
+    let allMsgs = [];
+    let errC = 0, warnC = 0;
+
+    state.exams.forEach((ex) => {
+      const { msgs } = lintExam(ex.name, ex.norm || ex.raw || "", mainTex);
+      msgs.forEach((m) => { if (m.level === "err") errC++; else warnC++; });
+      allMsgs = allMsgs.concat(msgs);
+    });
+
+    $("lintSummary").innerHTML = `
+      <span class="badge ${errC ? "err" : "ok"}">${errC} lỗi nghiêm trọng</span>
+      <span class="badge ${warnC ? "warn" : "ok"}">${warnC} cảnh báo</span>
+      <span class="badge">Tổng ${state.exams.length} đề đang quản lý</span>
+    `;
+
+    $("lintResults").innerHTML = allMsgs.length
+      ? allMsgs.map((m) => `<div class="lint-item ${m.level}">${escHtml(m.text)}</div>`).join("")
+      : `<div class="lint-item ok">Không phát hiện lỗi cú pháp hay cảnh báo tương thích nào! Sẵn sàng xuất gói .ZIP biên dịch PDF.</div>`;
+
+    const sel = $("previewExamSelect");
+    if (!state.exams.some((e) => e.id === state.previewExamId)) {
+      state.previewExamId = state.exams[0]?.id || "";
+    }
+    sel.innerHTML = state.exams.map((e, i) => {
+      const code = e.code || String((parseInt(parsedMain.meta.maDeBatDau, 10) || 1001) + i);
+      return `<option value="${e.id}" ${e.id === state.previewExamId ? "selected" : ""}>${escHtml(e.name)} — Mã đề ${escHtml(code)}</option>`;
+    }).join("");
+
+    const target = state.exams.find((e) => e.id === state.previewExamId);
+    if (!target) { $("ansPreviewWrap").innerHTML = ""; $("qTableBody").innerHTML = ""; return; }
+
+    const { items } = parseExamQuestions(target.norm || target.raw || "");
+    const cMain = getColor("themeMain", "#0f5852");
+    const cDeep = getColor("themeDeep", "#083430");
+    const cBg = getColor("barBg", "#ecf8f6");
+    const cAcc = getColor("themeAccent", "#c66c34");
+    const cGrid = getColor("gridLine", "#b0d6d0");
+
+    const mc = items.filter((q) => q.type === "MC");
+    const tf = items.filter((q) => q.type === "TF");
+    const sa = items.filter((q) => q.type === "SA");
+
+    let html = "";
+    if (mc.length) {
+      html += `<div class="ans-sec-bar" style="background:${cBg}; border-color:${cAcc}; color:${cDeep};">
+        <span class="ans-sec-tag" style="background:${cMain};">PHẦN I</span> Trắc nghiệm nhiều phương án lựa chọn
+      </div><div class="ans-grid-mc">`;
+      html += mc.map((q) => `<div class="ans-card" style="border-color:${cGrid}; border-left-color:${cAcc}; color:${cDeep};">
+        <span>Câu ${q.num}</span>
+        <span class="mc-letter" style="background:${cMain};">${escHtml(q.ans)}</span>
+      </div>`).join("") + `</div>`;
+    }
+    if (tf.length) {
+      html += `<div class="ans-sec-bar" style="background:${cBg}; border-color:${cAcc}; color:${cDeep};">
+        <span class="ans-sec-tag" style="background:${cMain};">PHẦN II</span> Trắc nghiệm đúng sai
+      </div><div class="ans-grid-tf">`;
+      html += tf.map((q) => {
+        const chips = ["a", "b", "c", "d"].map((l, i) => {
+          const isT = q.tfArr ? q.tfArr[i] : false;
+          return `<span style="color:${cMain}; font-weight:700;">${l}</span><span class="tf-chip" style="${isT ? `background:${cMain}; color:#fff; border-color:${cMain};` : `background:#fff; color:${cDeep}; border-color:${cGrid};`}">${isT ? "Đ" : "S"}</span>`;
+        }).join("");
+        return `<div class="ans-card" style="border-color:${cGrid}; border-left-color:${cAcc}; color:${cDeep};">
+          <span>Câu ${q.num}</span><span class="tf-chips">${chips}</span>
+        </div>`;
+      }).join("") + `</div>`;
+    }
+    if (sa.length) {
+      html += `<div class="ans-sec-bar" style="background:${cBg}; border-color:${cAcc}; color:${cDeep};">
+        <span class="ans-sec-tag" style="background:${cMain};">PHẦN III</span> Trắc nghiệm trả lời ngắn
+      </div><div class="ans-grid-sa">`;
+      html += sa.map((q) => {
+        const toks = q.tokens || [];
+        const boxes = [0, 1, 2, 3].map((i) => `<span class="sa-box" style="border-color:${cMain}; color:${cDeep};">${escHtml(toks[i] || "")}</span>`).join("");
+        return `<div class="ans-card" style="border-color:${cGrid}; border-left-color:${cAcc}; color:${cDeep};">
+          <span>Câu ${q.num}</span><span class="sa-boxes">${boxes}</span>
+        </div>`;
+      }).join("") + `</div>`;
+    }
+    $("ansPreviewWrap").innerHTML = html || `<div class="muted">Chưa nhận diện được câu hỏi nào có \\choice / \\choiceTF / \\shortans.</div>`;
+
+    $("qTableBody").innerHTML = items.map((q) => `<tr>
+      <td>PHẦN ${q.part}</td>
+      <td>Câu ${q.num}</td>
+      <td><code>${escHtml(q.tag || "—")}</code></td>
+      <td>${q.type}</td>
+      <td><strong>${escHtml(q.ans)}</strong></td>
+      <td>${q.issues.length ? `<span style="color:var(--danger);">${escHtml(q.issues.join("; "))}</span>` : `<span style="color:var(--ok);">OK</span>`}</td>
+    </tr>`).join("");
+  }
+
+  /* ==================== TAB 4: ZERO-DEP PURE-JS ZIP BUILDER ==================== */
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function buildZipBlob(files) {
+    const enc = new TextEncoder();
+    const parts = [];
+    const central = [];
+    let offset = 0;
+    const now = new Date();
+    const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+    const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+
+    for (const f of files) {
+      const nameBytes = enc.encode(f.path);
+      const data = typeof f.content === "string" ? enc.encode(f.content) : f.content;
+      const crc = crc32(data);
+      const lfh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lfh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8
+      lv.setUint16(8, 0, true);      // STORE
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lfh.set(nameBytes, 30);
+      parts.push(lfh, data);
+
+      const cdh = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cdh.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 0x0314, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      const mode = f.path.endsWith(".sh") ? 0o100755 : 0o100644;
+      cv.setUint32(38, (mode << 16) >>> 0, true);
+      cv.setUint32(42, offset, true);
+      cdh.set(nameBytes, 46);
+      central.push(cdh);
+
+      offset += lfh.length + data.length;
+    }
+
+    const cdSize = central.reduce((s, c) => s + c.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...parts, ...central, eocd], { type: "application/zip" });
+  }
+
+  function downloadBlob(blob, filename) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+  }
+
+  function downloadText(text, filename) {
+    downloadBlob(new Blob([text], { type: "text/plain;charset=utf-8" }), filename);
+  }
+
+  function getBatScript() {
+    return [
+      "@echo off",
+      "chcp 65001 >nul",
+      "where pdflatex >nul 2>nul",
+      "if errorlevel 1 (",
+      "  echo [LOI] Khong tim thay pdflatex. Hay cai MiKTeX hoac TeX Live.",
+      "  pause",
+      "  exit /b 1",
+      ")",
+      "echo === Bien dich lan 1 ===",
+      "pdflatex -interaction=nonstopmode main.tex",
+      "echo === Bien dich lan 2 (cap nhat tong trang & bang dap an) ===",
+      "pdflatex -interaction=nonstopmode main.tex",
+      "if exist main.pdf (",
+      "  echo [OK] Da tao main.pdf thanh cong!",
+      ") else (",
+      "  echo [LOI] Khong tao duoc main.pdf. Kiem tra ex_test.sty va file main.log",
+      ")",
+      "pause",
+    ].join("\r\n");
+  }
+
+  function getShScript() {
+    return [
+      "#!/usr/bin/env bash",
+      "set -e",
+      "echo '=== Bien dich lan 1 ==='",
+      "pdflatex -interaction=nonstopmode main.tex",
+      "echo '=== Bien dich lan 2 (cap nhat tong trang & bang dap an) ==='",
+      "pdflatex -interaction=nonstopmode main.tex",
+      "echo '[OK] Hoan tat main.pdf'",
+      "",
+    ].join("\n");
+  }
+
+  function getGuideText() {
+    return [
+      "HUONG DAN BIEN DICH PDF TU DU AN PRIMATH LATEX STUDIO",
+      "======================================================",
+      "1. Dat file ex_test.sty (va goi tkz-tab neu de co bang bien thien) cung thu muc voi main.tex.",
+      "2. Windows (MiKTeX / TeX Live): Nhay dup vao bien_dich_pdf.bat.",
+      "3. macOS / Linux: Mo Terminal trong thu muc nay va chay: bash bien_dich_pdf.sh",
+      "4. Overleaf: Tai truc tiep file .zip len (New Project -> Upload Project),",
+      "   them ex_test.sty neu chua co, chon Compiler = pdfLaTeX roi bam Recompile.",
+    ].join("\r\n");
+  }
+
+  function renderZipTree() {
+    const root = ($("zipFolderName").value.trim() || "primath_project").replace(/[\\/]+/g, "");
+    const useData = $("optUseDataDir").checked;
+    const included = state.exams.filter((e) => e.include && e.name.trim());
+    const lines = [`${root}/`, `├── main.tex`];
+    if (useData) {
+      lines.push(`├── data/`);
+      included.forEach((e, i) => {
+        lines.push(`│   ${i === included.length - 1 ? "└" : "├"}── ${e.name.replace(/\.tex$/i, "")}.tex`);
+      });
+    } else {
+      included.forEach((e) => lines.push(`├── ${e.name.replace(/\.tex$/i, "")}.tex`));
+    }
+    lines.push(`├── bien_dich_pdf.bat`, `├── bien_dich_pdf.sh`, `└── HUONG_DAN.txt`);
+    $("zipTreePreview").textContent = lines.join("\n");
+  }
+
+  /* ==================== EVENT BINDINGS ==================== */
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      $("tab-" + btn.dataset.tab).classList.add("active");
+      if (btn.dataset.tab === "check") renderCheckTab();
+      if (btn.dataset.tab === "export") renderZipTree();
+    });
+  });
+
+  $("tplSelect").addEventListener("change", (e) => {
+    state.activeTplId = e.target.value;
+    saveState();
+    renderMainUI();
+  });
+
+  $("cheDoXuat").addEventListener("change", (e) => {
+    parsedMain.cheDoXuat = e.target.value;
+    syncFormToActiveMain();
+  });
+
+  $("btnUploadMain").addEventListener("click", () => $("fileInputMain").click());
+  $("fileInputMain").addEventListener("change", async (e) => {
+    for (const f of e.target.files) {
+      const content = await f.text();
+      const id = uid("tpl");
+      state.templates.push({ id, name: f.name, content });
+      state.activeTplId = id;
+    }
+    e.target.value = "";
+    saveState();
+    renderMainUI();
+    toast("Đã nạp mẫu main.tex mới!");
+  });
+
+  $("btnOpenPasteMain").addEventListener("click", () => $("pasteModal").classList.add("open"));
+  $("btnClosePasteModal").addEventListener("click", () => $("pasteModal").classList.remove("open"));
+  $("btnConfirmPasteMain").addEventListener("click", () => {
+    const content = $("pasteTplContent").value;
+    if (!content.trim()) return toast("Vui lòng dán nội dung file main.tex!");
+    const name = $("pasteTplName").value.trim() || "Mẫu main mới";
+    const id = uid("tpl");
+    state.templates.push({ id, name, content });
+    state.activeTplId = id;
+    $("pasteTplName").value = "";
+    $("pasteTplContent").value = "";
+    $("pasteModal").classList.remove("open");
+    saveState();
+    renderMainUI();
+    toast("Đã lưu mẫu " + name);
+  });
+
+  $("btnRenameTpl").addEventListener("click", () => {
+    const tpl = getActiveTpl();
+    const n = prompt("Nhập tên mới cho mẫu main:", tpl.name);
+    if (n && n.trim()) { tpl.name = n.trim(); saveState(); renderMainUI(); }
+  });
+
+  $("btnDeleteTpl").addEventListener("click", () => {
+    if (state.templates.length <= 1) return toast("Cần giữ lại ít nhất 1 mẫu.");
+    if (!confirm("Xóa mẫu main đang chọn?")) return;
+    state.templates = state.templates.filter((t) => t.id !== state.activeTplId);
+    state.activeTplId = state.templates[0].id;
+    saveState();
+    renderMainUI();
+  });
+
+  $("btnExportLib").addEventListener("click", () => {
+    downloadText(JSON.stringify(state.templates, null, 2), "primath_main_library.json");
+  });
+  $("btnImportLib").addEventListener("click", () => $("fileInputLib").click());
+  $("fileInputLib").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const arr = JSON.parse(await f.text());
+      if (Array.isArray(arr) && arr.length) {
+        state.templates = arr;
+        state.activeTplId = arr[0].id;
+        saveState();
+        renderMainUI();
+        toast("Đã khôi phục thư viện mẫu!");
+      }
+    } catch (_) { toast("File JSON không hợp lệ."); }
+    e.target.value = "";
+  });
+
+  $("btnParseFromRaw").addEventListener("click", () => {
+    getActiveTpl().content = $("mainRawEditor").value;
+    saveState();
+    renderMainUI();
+    toast("Đã đọc lại thông số từ mã nguồn main.tex!");
+  });
+
+  $("btnSyncToRaw").addEventListener("click", () => {
+    syncFormToActiveMain();
+    toast("Đã đồng bộ form vào mã nguồn!");
+  });
+
+  $("btnCopyMain").addEventListener("click", () => {
+    navigator.clipboard.writeText($("mainRawEditor").value);
+    toast("Đã copy mã nguồn main.tex!");
+  });
+
+  $("btnDownloadMain").addEventListener("click", () => {
+    downloadText($("mainRawEditor").value, "main.tex");
+  });
+
+  // Tab 2 events
+  $("btnAddExam").addEventListener("click", () => {
+    const n = "DE" + (state.exams.length + 1);
+    const id = uid("ex");
+    state.exams.push({ id, name: n, code: "", include: true, raw: "", norm: "" });
+    state.activeExamId = id;
+    saveState();
+    renderExamUI();
+  });
+
+  $("btnLoadRawSample").addEventListener("click", () => {
+    const ex = getActiveExam();
+    if (!ex) return;
+    ex.raw = RAW_SAMPLE_EXAM;
+    ex.norm = "";
+    saveState();
+    renderExamUI();
+    toast("Đã nạp đề thô mẫu để test!");
+  });
+
+  async function ingestExamFiles(fileList) {
+    for (const f of fileList) {
+      const raw = await f.text();
+      const base = f.name.replace(/\.(tex|txt)$/i, "") || ("DE" + (state.exams.length + 1));
+      const existing = state.exams.find((e) => e.name.toLowerCase() === base.toLowerCase());
+      if (existing && !existing.raw) {
+        existing.raw = raw;
+        state.activeExamId = existing.id;
+      } else {
+        const id = uid("ex");
+        state.exams.push({ id, name: base, code: "", include: true, raw, norm: "" });
+        state.activeExamId = id;
+      }
+    }
+    saveState();
+    renderExamUI();
+    toast("Đã nạp " + fileList.length + " file đề!");
+  }
+
+  $("btnDropZone").addEventListener("click", () => $("fileInputExams").click());
+  $("fileInputExams").addEventListener("change", (e) => { ingestExamFiles(e.target.files); e.target.value = ""; });
+  $("btnDropZone").addEventListener("dragover", (e) => { e.preventDefault(); $("btnDropZone").classList.add("drag"); });
+  $("btnDropZone").addEventListener("dragleave", () => $("btnDropZone").classList.remove("drag"));
+  $("btnDropZone").addEventListener("drop", (e) => {
+    e.preventDefault();
+    $("btnDropZone").classList.remove("drag");
+    if (e.dataTransfer.files.length) ingestExamFiles(e.dataTransfer.files);
+  });
+
+  $("activeExamName").addEventListener("input", (e) => {
+    const ex = getActiveExam(); if (!ex) return;
+    ex.name = e.target.value; saveState(); renderExamList(); renderZipTree();
+  });
+  $("activeExamCode").addEventListener("input", (e) => {
+    const ex = getActiveExam(); if (!ex) return;
+    ex.code = e.target.value; saveState(); renderExamList();
+  });
+  $("activeExamInclude").addEventListener("change", (e) => {
+    const ex = getActiveExam(); if (!ex) return;
+    ex.include = e.target.checked; saveState(); renderExamList(); renderZipTree();
+  });
+  $("examInput").addEventListener("input", (e) => {
+    const ex = getActiveExam(); if (!ex) return;
+    ex.raw = e.target.value; saveState();
+  });
+  $("examOutput").addEventListener("input", (e) => {
+    const ex = getActiveExam(); if (!ex) return;
+    ex.norm = e.target.value; saveState();
+  });
+
+  $("btnDeleteExam").addEventListener("click", () => {
+    if (!state.exams.length) return;
+    if (!confirm("Xóa đề đang chọn?")) return;
+    state.exams = state.exams.filter((e) => e.id !== state.activeExamId);
+    state.activeExamId = state.exams[0]?.id || "";
+    saveState();
+    renderExamUI();
+  });
+
+  $("btnNormalizeOne").addEventListener("click", () => {
+    const ex = getActiveExam(); if (!ex) return;
+    ex.raw = $("examInput").value;
+    const res = normalizeExam(ex.raw);
+    ex.norm = res.text;
+    saveState();
+    renderExamUI();
+    toast(`Đã chuẩn hóa ${ex.name} (lọc ${res.stats.unicodeFixed} ký tự Unicode, sửa ${res.stats.shortAnsFixed} ô trả lời ngắn)`);
+  });
+
+  $("btnNormalizeAll").addEventListener("click", () => {
+    let totalU = 0;
+    state.exams.forEach((ex) => {
+      const res = normalizeExam(ex.raw || "");
+      ex.norm = res.text;
+      totalU += res.stats.unicodeFixed;
+    });
+    saveState();
+    renderExamUI();
+    toast(`Đã chuẩn hóa ${state.exams.length} đề (lọc ${totalU} ký tự Unicode)!`);
+  });
+
+  $("btnApplyNormToRaw").addEventListener("click", () => {
+    const ex = getActiveExam(); if (!ex || !ex.norm) return;
+    ex.raw = ex.norm; saveState(); renderExamUI(); toast("Đã chép kết quả sang khung gốc.");
+  });
+  $("btnCopyNorm").addEventListener("click", () => {
+    navigator.clipboard.writeText($("examOutput").value); toast("Đã copy mã đề đã chuẩn hóa!");
+  });
+  $("btnDownloadExam").addEventListener("click", () => {
+    const ex = getActiveExam(); if (!ex) return;
+    downloadText($("examOutput").value || $("examInput").value, (ex.name || "DE1").replace(/\.tex$/i, "") + ".tex");
+  });
+
+  // Tab 3 events
+  $("btnRecheck").addEventListener("click", renderCheckTab);
+  $("previewExamSelect").addEventListener("change", (e) => {
+    state.previewExamId = e.target.value;
+    renderCheckTab();
+  });
+
+  // Tab 4 events
+  $("zipFolderName").addEventListener("input", renderZipTree);
+  $("optUseDataDir").addEventListener("change", renderZipTree);
+  $("optAutoSyncBatch").addEventListener("change", () => syncFormToActiveMain());
+
+  $("btnExportZip").addEventListener("click", () => {
+    const root = ($("zipFolderName").value.trim() || "primath_project").replace(/[\\/]+/g, "");
+    const useData = $("optUseDataDir").checked;
+    let mainTex = getActiveTpl().content;
+    if ($("optAutoSyncBatch").checked) mainTex = syncBatchInMain(mainTex);
+
+    const files = [{ path: `${root}/main.tex`, content: mainTex }];
+    state.exams.filter((e) => e.include && e.name.trim()).forEach((e) => {
+      const fname = e.name.trim().replace(/\.tex$/i, "") + ".tex";
+      const path = `${root}/${useData ? "data/" : ""}${fname}`;
+      files.push({ path, content: e.norm || e.raw || "" });
+    });
+    files.push(
+      { path: `${root}/bien_dich_pdf.bat`, content: getBatScript() },
+      { path: `${root}/bien_dich_pdf.sh`, content: getShScript() },
+      { path: `${root}/HUONG_DAN.txt`, content: getGuideText() }
+    );
+    downloadBlob(buildZipBlob(files), `${root}.zip`);
+    toast(`Đã xuất ${root}.zip gồm ${files.length} tệp!`);
+  });
+
+  $("btnDlMainOnly").addEventListener("click", () => {
+    let mainTex = getActiveTpl().content;
+    if ($("optAutoSyncBatch").checked) mainTex = syncBatchInMain(mainTex);
+    downloadText(mainTex, "main.tex");
+  });
+  $("btnDlBat").addEventListener("click", () => downloadText(getBatScript(), "bien_dich_pdf.bat"));
+  $("btnDlSh").addEventListener("click", () => downloadText(getShScript(), "bien_dich_pdf.sh"));
+  $("btnDlGuide").addEventListener("click", () => downloadText(getGuideText(), "HUONG_DAN.txt"));
+
+  // Init
+  renderMainUI();
+  renderExamUI();
+  renderZipTree();
+})();
+</script>
+</body>
+</html>
