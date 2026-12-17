@@ -1,0 +1,3574 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PriMath LaTeX Studio — Chuẩn hóa đề & Tạo file Main PDF</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- JSZip CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            emeraldMain: '#0f5852',
+            emeraldDeep: '#083430',
+            emeraldMid: '#2e8a80',
+            copper: '#c66c34',
+            surface: '#f4f8f7',
+            barBg: '#ecf8f6',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f4f8f7;
+      color: #0f2926;
+    }
+    .code-editor {
+      font-family: 'JetBrains Mono', monospace;
+      tab-size: 2;
+      line-height: 1.55;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e6f0ee;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #9fc2bc;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0f5852;
+    }
+    .tab-btn-active {
+      background-color: #0f5852;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 88, 82, 0.22);
+    }
+    .tab-btn-inactive {
+      background-color: #ffffff;
+      color: #083430;
+      border: 1px solid #d5e6e3;
+    }
+    .tab-btn-inactive:hover {
+      background-color: #ecf8f6;
+      border-color: #0f5852;
+    }
+    .dropzone-active {
+      border-color: #c66c34 !important;
+      background-color: #fff7f2 !important;
+    }
+    /* PDF Preview slanted header */
+    .pdf-slanted-ribbon {
+      clip-path: polygon(0 0, 93% 0, 100% 100%, 0 100%);
+    }
+    .pdf-slanted-stripe {
+      clip-path: polygon(0 0, 55% 0, 100% 100%, 45% 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- =================================================================== -->
+  <!-- TOP HEADER                                                          -->
+  <!-- =================================================================== -->
+  <header class="sticky top-0 z-40 bg-emeraldDeep text-white shadow-lg border-b-2 border-copper">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emeraldMain border border-copper/80 flex items-center justify-center shadow-inner shrink-0">
+          <i data-lucide="file-code-2" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">
+              PriMath <span class="text-[#f0a575]">LaTeX Studio</span>
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emeraldMain text-[#c8efe9] border border-[#2e8a80]/60">
+              ex_test · pdfLaTeX
+            </span>
+          </div>
+          <p class="text-xs text-[#b7dbd5] leading-tight">
+            Chuẩn hóa đề thi &amp; Tạo file Main biên dịch PDF hàng loạt
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <button
+          id="btnHeaderDownloadMain"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emeraldMain hover:bg-[#146e66] text-white border border-[#2e8a80] transition cursor-pointer"
+          title="Tải trực tiếp file main.tex đã cấu hình"
+        >
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Tải main.tex</span>
+        </button>
+        <button
+          id="btnHeaderDownloadZip"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-copper hover:bg-[#b25c28] text-white shadow-md transition cursor-pointer"
+          title="Nén toàn bộ main.tex, thư mục data/ và script biên dịch PDF thành file .ZIP"
+        >
+          <i data-lucide="package-check" class="w-4 h-4"></i>
+          <span>Tải dự án .ZIP (Biên dịch PDF)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =================================================================== -->
+  <!-- NAVIGATION TABS                                                     -->
+  <!-- =================================================================== -->
+  <nav class="bg-white/90 backdrop-blur border-b border-[#d5e6e3] sticky top-[66px] sm:top-[64px] z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto">
+      <button data-tab="tab-main" class="tab-btn tab-btn-active shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        <span>1. Quản lý &amp; Cấu hình Main</span>
+        <span class="text-[11px] opacity-80 font-mono hidden md:inline">(main.tex)</span>
+      </button>
+      <button data-tab="tab-exam" class="tab-btn tab-btn-inactive shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+        <i data-lucide="wand-sparkles" class="w-4 h-4"></i>
+        <span>2. Chuẩn hóa File Đề</span>
+        <span id="badgeExamCount" class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-barBg text-emeraldMain">1</span>
+      </button>
+      <button data-tab="tab-lint" class="tab-btn tab-btn-inactive shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span>3. Kiểm tra lỗi &amp; Xem trước Đáp án</span>
+        <span id="badgeLintStatus" class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800">OK</span>
+      </button>
+      <button data-tab="tab-export" class="tab-btn tab-btn-inactive shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+        <i data-lucide="folder-archive" class="w-4 h-4"></i>
+        <span>4. Xuất dự án &amp; Biên dịch PDF</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =================================================================== -->
+  <!-- MAIN CONTENT CONTAINER                                              -->
+  <!-- =================================================================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5">
+    <!-- =============================================================== -->
+    <!-- TAB 1: QUẢN LÝ & CẤU HÌNH MAIN.TEX                              -->
+    <!-- =============================================================== -->
+    <section id="tab-main" class="tab-panel space-y-5">
+      <!-- Template Manager Bar -->
+      <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-barBg text-emeraldMain flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-emeraldDeep">Thư viện mẫu <code class="font-mono text-emeraldMain">main.tex</code> (Hỗ trợ thay thế nhiều mẫu cùng cấu trúc)</h2>
+              <p class="text-xs text-slate-600 mt-0.5">
+                Khi bạn chọn hoặc tải lên một file <code class="font-mono">main.tex</code> mới, ứng dụng tự động phân tích (Auto-Parse) toàn bộ thông tin đề, công tắc và bảng màu RGB mà vẫn giữ nguyên 100% kiến trúc TikZ của mẫu đó.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="selectTemplate" class="px-3 py-2 rounded-xl border border-[#bdd6d1] bg-surface text-sm font-semibold text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-emeraldMain min-w-[240px] max-w-full"></select>
+            <button id="btnRenameTemplate" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-barBg text-emeraldDeep border border-[#bdd6d1] transition cursor-pointer" title="Đổi tên mẫu hiện tại">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Đổi tên
+            </button>
+            <button id="btnDeleteTemplate" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-red-50 text-red-700 border border-red-200 transition cursor-pointer" title="Xóa mẫu tùy chỉnh đang chọn">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa
+            </button>
+            <button id="btnResetDefaultTemplate" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-amber-50 text-amber-800 border border-amber-200 transition cursor-pointer" title="Khôi phục mẫu chuẩn Emerald Teal mặc định">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Khôi phục mặc định
+            </button>
+          </div>
+        </div>
+
+        <!-- Upload / Paste New Main Template -->
+        <div class="mt-4 pt-4 border-t border-[#e5f0ee] grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div id="mainDropzone" class="md:col-span-8 border-2 border-dashed border-[#b6d4ce] rounded-xl p-3 bg-surface/60 hover:bg-barBg/60 transition flex flex-wrap items-center justify-between gap-3 cursor-pointer">
+            <div class="flex items-center gap-3">
+              <i data-lucide="upload-cloud" class="w-6 h-6 text-emeraldMain shrink-0"></i>
+              <div class="text-xs sm:text-sm">
+                <span class="font-semibold text-emeraldDeep">Kéo thả file <code class="font-mono">.tex</code> vào đây</span>
+                <span class="text-slate-500"> hoặc bấm để tải lên file <code class="font-mono">main.tex</code> khác cùng cấu trúc</span>
+              </div>
+            </div>
+            <input type="file" id="inputMainFile" accept=".tex,.txt" class="hidden" />
+            <span class="px-3 py-1.5 rounded-lg bg-emeraldMain text-white text-xs font-semibold">Chọn file .tex</span>
+          </div>
+          <div class="md:col-span-4 flex items-center gap-2">
+            <button id="btnOpenPasteMainModal" class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-barBg text-emeraldMain border border-[#bdd6d1] transition cursor-pointer">
+              <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
+              <span>Dán mã nguồn main.tex mới</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-Column Main Config & Live Preview -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- LEFT: Configuration Form -->
+        <div class="xl:col-span-6 space-y-4">
+          <!-- Card 1: Thông tin đơn vị & Kỳ thi -->
+          <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-4 sm:p-5">
+            <h3 class="text-sm font-bold text-emeraldMain flex items-center gap-2 mb-3.5">
+              <i data-lucide="school" class="w-4 h-4 text-copper"></i>
+              Thông tin đơn vị &amp; Kỳ thi
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Đơn vị chủ quản (<code class="font-mono">\donViChuQuan</code>)</label>
+                <input type="text" data-cfg="donViChuQuan" class="cfg-input w-full px-3 py-2 rounded-xl border border-[#cde0dc] text-sm focus:outline-none focus:ring-2 focus:ring-emeraldMain" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tên trường / Kỳ (<code class="font-mono">\tenTruongHoacKy</code>)</label>
+                <input type="text" data-cfg="tenTruongHoacKy" class="cfg-input w-full px-3 py-2 rounded-xl border border-[#cde0dc] text-sm focus:outline-none focus:ring-2 focus:ring-emeraldMain" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tên kỳ thi (<code class="font-mono">\kyThi</code>)</label>
+                <input type="text" data-cfg="kyThi" class="cfg-input w-full px-3 py-2 rounded-xl border border-[#cde0dc] text-sm focus:outline-none focus:ring-2 focus:ring-emeraldMain" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tên đề thi (<code class="font-mono">\tenDeThi</code>)</label>
+                <input type="text" data-cfg="tenDeThi" class="cfg-input w-full px-3 py-2 rounded-xl border border-[#cde0dc] text-sm focus:outline-none focus:ring-2 focus:ring-emeraldMain" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Môn thi (<code class="font-mono">\monThi</code>)</label>
+                <input type="text" data-cfg="monThi" class="cfg-input w-full px-3 py-2 rounded-xl border border-[#cde0dc] text-sm focus:outline-none focus:ring-2 focus:ring-emeraldMain" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Thời lượng (<code class="font-mono">\thoiLuong</code>)</label>
+                <input type="text" data-cfg="thoiLuong" class="cfg-input w-full px-3 py-2 rounded-xl border border-[#cde0dc] text-sm focus:outline-none focus:ring-2 focus:ring-emeraldMain" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú số trang (<code class="font-mono">\ghiChuTrang</code>)</label>
+                <input type="text" data-cfg="ghiChuTrang" class="cfg-input w-full px-3 py-2 rounded-xl border border-[#cde0dc] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emeraldMain" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Header, Footer, Watermark & Mã đề -->
+          <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-4 sm:p-5">
+            <h3 class="text-sm font-bold text-emeraldMain flex items-center gap-2 mb-3.5">
+              <i data-lucide="panel-top" class="w-4 h-4 text-copper"></i>
+              Header, Footer, Watermark &amp; Mã đề
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Header trái (<code class="font-mono">\headerTrai</code>)</label>
+                <input type="text" data-cfg="headerTrai" class="cfg-input w-full px-3 py-2 rounded-xl border border-[#cde0dc] text-sm focus:outline-none focus:ring-2 focus:ring-emeraldMain" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Header phải (<code class="font-mono">\headerPhai</code>)</label>
+                <input type="text" data-cfg="headerPhai" class="cfg-input w-full px-3 py-2 rounded-xl border border-[#cde0dc] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emeraldMain" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Footer trái (<code class="font-mono">\footerTrai</code>)</label>
+                <input type="text" data-cfg="footerTrai" class="cfg-input w-full px-3 py-2 rounded-xl border border-[#cde0dc] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emeraldMain" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Watermark</label>
+                  <input type="text" data-cfg="watermarkChu" class="cfg-input w-full px-3 py-2 rounded-xl border border-[#cde0dc] text-sm focus:outline-none focus:ring-2 focus:ring-emeraldMain" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Mã đề bắt đầu</label>
+                  <input type="text" data-cfg="maDeBatDau" class="cfg-input w-full px-3 py-2 rounded-xl border border-[#cde0dc] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emeraldMain" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Chế độ xuất & Công tắc điều khiển -->
+          <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-4 sm:p-5">
+            <h3 class="text-sm font-bold text-emeraldMain flex items-center gap-2 mb-3.5">
+              <i data-lucide="toggle-right" class="w-4 h-4 text-copper"></i>
+              Chế độ xuất (<code class="font-mono">\CheDoXuat</code>) &amp; Công tắc nhanh
+            </h3>
+
+            <!-- Mode Selector -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
+              <label class="mode-card cursor-pointer rounded-xl border p-3 transition flex flex-col gap-1">
+                <div class="flex items-center gap-2">
+                  <input type="radio" name="CheDoXuat" value="1" class="accent-emeraldMain" />
+                  <span class="text-xs font-bold text-emeraldDeep">Chế độ 1</span>
+                </div>
+                <span class="text-[11px] text-slate-600">Chỉ xuất Đề thi (ẩn đáp án &amp; lời giải)</span>
+              </label>
+              <label class="mode-card cursor-pointer rounded-xl border p-3 transition flex flex-col gap-1">
+                <div class="flex items-center gap-2">
+                  <input type="radio" name="CheDoXuat" value="2" class="accent-emeraldMain" />
+                  <span class="text-xs font-bold text-emeraldDeep">Chế độ 2</span>
+                </div>
+                <span class="text-[11px] text-slate-600">Đề thi + Bảng đáp án cuối đề</span>
+              </label>
+              <label class="mode-card cursor-pointer rounded-xl border p-3 transition flex flex-col gap-1">
+                <div class="flex items-center gap-2">
+                  <input type="radio" name="CheDoXuat" value="3" class="accent-emeraldMain" />
+                  <span class="text-xs font-bold text-emeraldDeep">Chế độ 3</span>
+                </div>
+                <span class="text-[11px] text-slate-600">Đề + Đáp án trực tiếp + Lời giải + Bảng ĐA</span>
+              </label>
+            </div>
+
+            <!-- Boolean Toggles -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-surface border border-[#dcebe8] cursor-pointer">
+                <span class="text-xs font-medium text-emeraldDeep">Hiện Watermark chìm</span>
+                <input type="checkbox" data-bool="hienWatermark" class="cfg-bool w-4 h-4 accent-emeraldMain rounded" />
+              </label>
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-surface border border-[#dcebe8] cursor-pointer">
+                <span class="text-xs font-medium text-emeraldDeep">Hiện khung Họ tên &amp; SBD</span>
+                <input type="checkbox" data-bool="hienKhungThiSinh" class="cfg-bool w-4 h-4 accent-emeraldMain rounded" />
+              </label>
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-surface border border-[#dcebe8] cursor-pointer">
+                <span class="text-xs font-medium text-emeraldDeep">Hiện 4 ô kết quả Phần III</span>
+                <input type="checkbox" data-bool="hienOKetQua" class="cfg-bool w-4 h-4 accent-emeraldMain rounded" />
+              </label>
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-surface border border-[#dcebe8] cursor-pointer">
+                <span class="text-xs font-medium text-emeraldDeep">Thêm dấu chấm cuối phương án</span>
+                <input type="checkbox" data-bool="themDauChamPhuongAn" class="cfg-bool w-4 h-4 accent-emeraldMain rounded" />
+              </label>
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-surface border border-[#dcebe8] cursor-pointer">
+                <span class="text-xs font-medium text-emeraldDeep">Reset số câu ở mỗi Phần</span>
+                <input type="checkbox" data-bool="resetCauMoiPhan" class="cfg-bool w-4 h-4 accent-emeraldMain rounded" />
+              </label>
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-surface border border-[#dcebe8] cursor-pointer">
+                <span class="text-xs font-medium text-emeraldDeep">Reset số trang ở mỗi Đề</span>
+                <input type="checkbox" data-bool="resetTrangMoiDe" class="cfg-bool w-4 h-4 accent-emeraldMain rounded" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Card 4: Bảng màu Theme -->
+          <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-emeraldMain flex items-center gap-2">
+                <i data-lucide="palette" class="w-4 h-4 text-copper"></i>
+                Bảng màu Theme (RGB &harr; Color Picker)
+              </h3>
+              <button id="btnResetColors" class="text-xs font-semibold text-emeraldMain hover:underline cursor-pointer">
+                Khôi phục màu mẫu
+              </button>
+            </div>
+            <div id="colorGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+          </div>
+
+          <!-- Card 5: Danh sách đề biên dịch hàng loạt -->
+          <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <h3 class="text-sm font-bold text-emeraldMain flex items-center gap-2">
+                <i data-lucide="list-ordered" class="w-4 h-4 text-copper"></i>
+                Danh sách đề trong <code class="font-mono">\BienDichHangLoat</code>
+              </h3>
+              <button id="btnSyncBatchFromExams" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-barBg hover:bg-[#d8f0ec] text-emeraldMain text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Đồng bộ từ Tab 2
+              </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-2">
+              Mỗi dòng là một đề (VD: <code class="font-mono">data/DE1</code> hoặc gán mã đề riêng <code class="font-mono">1001:data/DE1</code>).
+            </p>
+            <textarea id="textareaBatchList" rows="3" class="code-editor w-full px-3 py-2 rounded-xl border border-[#cde0dc] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emeraldMain"></textarea>
+          </div>
+        </div>
+
+        <!-- RIGHT: Live Visual Preview & Generated main.tex Code -->
+        <div class="xl:col-span-6 space-y-4">
+          <!-- Live Visual Preview Card -->
+          <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-emeraldMain flex items-center gap-2">
+                <i data-lucide="eye" class="w-4 h-4 text-copper"></i>
+                Xem trước trực quan đầu trang 1 (Live Preview)
+              </h3>
+              <span id="previewModeBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-barBg text-emeraldMain">
+                Chế độ 2: Đề + Bảng ĐA
+              </span>
+            </div>
+
+            <!-- Simulated A4 Top Sheet -->
+            <div id="livePdfPreview" class="relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-inner p-4 sm:p-5 select-none">
+              <!-- Watermark overlay -->
+              <div id="pvWatermark" class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.06]">
+                <div class="relative w-32 h-32 flex items-center justify-center">
+                  <div class="pv-wm-diamond absolute inset-0 border-2 rotate-45"></div>
+                  <div class="pv-wm-square absolute inset-0 border"></div>
+                  <span id="pvWatermarkText" class="text-2xl font-black tracking-widest">TIKZ</span>
+                </div>
+              </div>
+
+              <!-- Header Ribbon -->
+              <div class="relative z-10 flex items-end justify-between border-b pb-0.5 mb-3" id="pvHeaderLine">
+                <div class="flex items-stretch h-6">
+                  <div id="pvRibbonMain" class="pdf-slanted-ribbon px-3 pr-5 flex items-center gap-1.5 text-white text-[11px] font-bold">
+                    <span id="pvRibbonBar" class="font-black">|</span>
+                    <span id="pvHeaderTrai">GV: Đỗ Văn Dự</span>
+                  </div>
+                  <div id="pvStripeAccent" class="pdf-slanted-stripe w-2.5 -ml-1.5"></div>
+                  <div id="pvStripeLight" class="pdf-slanted-stripe w-2 -ml-1"></div>
+                </div>
+                <div id="pvHeaderPhai" class="text-[10px] font-semibold pb-1 truncate max-w-[52%]">
+                  © 2026–Present Dự Đỗ. All rights reserved.
+                </div>
+              </div>
+
+              <!-- Banner 2 Columns -->
+              <div class="relative z-10 grid grid-cols-12 gap-2 text-center mb-3">
+                <div class="col-span-5">
+                  <div id="pvDonVi" class="text-[11px] sm:text-xs font-extrabold leading-tight">SỞ GD&amp;ĐT BẮC NINH</div>
+                  <div id="pvTruong" class="text-[11px] sm:text-xs font-extrabold leading-tight mt-0.5">TRƯỜNG THPT HIỆP HÒA SỐ 3</div>
+                  <div id="pvGhiChu" class="text-[10px] italic mt-0.5">(Đề thi gồm có 6 trang)</div>
+                </div>
+                <div class="col-span-7">
+                  <div id="pvKyThi" class="text-[11px] sm:text-xs font-extrabold leading-tight">KHẢO SÁT CHẤT LƯỢNG ÔN TN THPT</div>
+                  <div id="pvTenDe" class="text-[11px] sm:text-xs font-extrabold leading-tight mt-0.5">LẦN THỨ 1 - NĂM HỌC 2026-2027</div>
+                  <div id="pvMonThi" class="text-[11px] sm:text-xs font-extrabold leading-tight mt-0.5">Môn: TOÁN</div>
+                  <div id="pvThoiLuong" class="text-[10px] italic mt-0.5">Thời gian: 90 phút, không kể thời gian phát đề</div>
+                </div>
+              </div>
+
+              <!-- Student Info Box -->
+              <div id="pvKhungThiSinh" class="relative z-10 flex items-center gap-2 text-[11px] mb-3 flex-wrap">
+                <span class="font-bold pv-deep">Họ và tên thí sinh:</span>
+                <span class="flex-1 border-b border-dotted border-slate-400 min-w-[80px]">&nbsp;</span>
+                <span class="font-bold pv-deep">Số báo danh:</span>
+                <span class="w-16 border-b border-dotted border-slate-400">&nbsp;</span>
+                <span id="pvMaDeBox" class="px-2 py-0.5 border font-bold text-[11px] rounded-sm">
+                  Mã đề: <span id="pvMaDe">1001</span>
+                </span>
+              </div>
+
+              <!-- PHẦN I Bar -->
+              <div id="pvPhanIBar" class="relative z-10 rounded-md border flex items-center justify-between px-2.5 py-1.5 overflow-hidden">
+                <div id="pvPhanIAccent" class="absolute left-0 top-0 bottom-0 w-1"></div>
+                <div class="flex items-center gap-2 pl-1">
+                  <span id="pvPhanIBadge" class="px-2 py-0.5 rounded text-white text-[10px] font-bold border">PHẦN I</span>
+                  <span class="text-[11px] sm:text-xs font-bold pv-deep">Câu hỏi trắc nghiệm nhiều phương án lựa chọn</span>
+                </div>
+                <span id="pvPhanICount" class="text-[10px] font-bold">12 câu</span>
+              </div>
+              <p class="relative z-10 text-[10px] italic text-slate-600 mt-1 pl-1">
+                Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi thí sinh chỉ chọn một phương án.
+              </p>
+
+              <!-- Sample Question Preview -->
+              <div class="relative z-10 mt-2.5 text-[11px] leading-relaxed">
+                <div>
+                  <span id="pvCauLabel" class="font-bold">Câu 1.</span>
+                  Điểm cực đại của hàm số <i>y</i> = <i>x</i><sup>3</sup> − 3<i>x</i><sup>2</sup> − 2 là
+                </div>
+                <div class="grid grid-cols-4 gap-2 mt-1.5 pl-2">
+                  <div class="flex items-center gap-1"><span class="pv-opt-box w-4 h-4 rounded text-[10px] font-bold inline-flex items-center justify-center border">A</span> <i>x</i> = −2</div>
+                  <div class="flex items-center gap-1"><span class="pv-opt-box w-4 h-4 rounded text-[10px] font-bold inline-flex items-center justify-center border">B</span> <i>x</i> = 2</div>
+                  <div class="flex items-center gap-1"><span class="pv-opt-box w-4 h-4 rounded text-[10px] font-bold inline-flex items-center justify-center border">C</span> <i>x</i> = −6</div>
+                  <div class="flex items-center gap-1"><span id="pvOptTrue" class="w-4 h-4 rounded text-[10px] font-bold inline-flex items-center justify-center border">D</span> <i>x</i> = 0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Generated main.tex Code Viewer -->
+          <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-emeraldMain flex items-center gap-2">
+                <i data-lucide="code-2" class="w-4 h-4 text-copper"></i>
+                Mã nguồn <code class="font-mono">main.tex</code> kết quả
+              </h3>
+              <div class="flex items-center gap-2">
+                <button id="btnCopyMain" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-barBg hover:bg-[#d8f0ec] text-emeraldMain transition cursor-pointer">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+                </button>
+                <button id="btnDownloadMain2" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emeraldMain hover:bg-[#146e66] text-white transition cursor-pointer">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải main.tex
+                </button>
+              </div>
+            </div>
+            <textarea id="outputMainCode" readonly rows="18" class="code-editor w-full p-3 rounded-xl bg-[#0b1f1d] text-[#d5f0ec] text-xs border border-emeraldDeep focus:outline-none"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- TAB 2: CHUẨN HÓA FILE ĐỀ (data/DE*.tex)                         -->
+    <!-- =============================================================== -->
+    <section id="tab-exam" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- LEFT SIDEBAR: Exam File List & Rules -->
+        <div class="xl:col-span-4 space-y-4">
+          <!-- File List Card -->
+          <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-4">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h2 class="text-sm font-bold text-emeraldDeep flex items-center gap-2">
+                <i data-lucide="files" class="w-4 h-4 text-copper"></i>
+                Danh sách file đề (<code class="font-mono text-emeraldMain">data/*.tex</code>)
+              </h2>
+              <button id="btnNewExam" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emeraldMain hover:bg-[#146e66] text-white text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm đề
+              </button>
+            </div>
+
+            <!-- Upload Exams Dropzone -->
+            <div id="examDropzone" class="border-2 border-dashed border-[#b6d4ce] rounded-xl p-3 bg-surface/60 hover:bg-barBg/60 transition text-center cursor-pointer mb-3">
+              <input type="file" id="inputExamFiles" accept=".tex,.txt" multiple class="hidden" />
+              <div class="flex items-center justify-center gap-2 text-xs font-semibold text-emeraldMain">
+                <i data-lucide="file-up" class="w-4 h-4"></i>
+                <span>Kéo thả hoặc chọn 1 hoặc nhiều file .tex</span>
+              </div>
+            </div>
+
+            <!-- Quick Sample Loaders -->
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <button id="btnLoadSampleClean" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-barBg hover:bg-[#d8f0ec] text-emeraldMain border border-[#c2e2dc] transition cursor-pointer">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Nạp Đề mẫu DE1
+              </button>
+              <button id="btnLoadSampleDirty" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition cursor-pointer">
+                <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i> Nạp đề thô (test)
+              </button>
+            </div>
+
+            <!-- List of Exams -->
+            <div id="examListContainer" class="space-y-2 max-h-[260px] overflow-y-auto pr-1"></div>
+
+            <!-- Normalize All Button -->
+            <button id="btnNormalizeAll" class="mt-3 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-copper hover:bg-[#b25c28] text-white shadow-sm transition cursor-pointer">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>Chuẩn hóa TẤT CẢ các đề</span>
+            </button>
+          </div>
+
+          <!-- Normalization Rules Card -->
+          <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-4">
+            <h3 class="text-sm font-bold text-emeraldDeep flex items-center gap-2 mb-3">
+              <i data-lucide="settings-2" class="w-4 h-4 text-copper"></i>
+              Quy tắc chuẩn hóa tự động
+            </h3>
+            <div class="space-y-2 text-xs">
+              <label class="flex items-start gap-2.5 p-2 rounded-xl bg-surface border border-[#dcebe8] cursor-pointer">
+                <input type="checkbox" data-rule="stripWrapper" class="norm-rule mt-0.5 accent-emeraldMain" checked />
+                <div>
+                  <div class="font-semibold text-emeraldDeep">1. Gỡ bỏ Preamble &amp; Wrapper thừa</div>
+                  <div class="text-[11px] text-slate-500">Xóa <code class="font-mono">\documentclass...\begin{document}</code>, <code class="font-mono">\end{document}</code>, <code class="font-mono">\hetde</code>, <code class="font-mono">\bangdapan</code>, <code class="font-mono">\Opensolutionfile</code>...</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2 rounded-xl bg-surface border border-[#dcebe8] cursor-pointer">
+                <input type="checkbox" data-rule="normalizeParts" class="norm-rule mt-0.5 accent-emeraldMain" checked />
+                <div>
+                  <div class="font-semibold text-emeraldDeep">2. Chuẩn hóa tiêu đề <code class="font-mono">\phanI..\phanIV</code></div>
+                  <div class="text-[11px] text-slate-500">Đổi tiêu đề chữ / <code class="font-mono">\section*{PHẦN I...}</code> thành <code class="font-mono">\phanI</code>, <code class="font-mono">\phanII</code>, <code class="font-mono">\phanIII</code>, <code class="font-mono">\phanIV</code>.</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2 rounded-xl bg-surface border border-[#dcebe8] cursor-pointer">
+                <input type="checkbox" data-rule="autoGroupParts" class="norm-rule mt-0.5 accent-emeraldMain" checked />
+                <div>
+                  <div class="font-semibold text-emeraldDeep">2b. Tự động nhận diện &amp; gom nhóm I → II → III → IV</div>
+                  <div class="text-[11px] text-slate-500">Quét từng <code class="font-mono">\begin{ex}</code> theo <code class="font-mono">\choice</code>, <code class="font-mono">\choiceTF</code>, <code class="font-mono">\shortans</code>, tự luận và chèn lệnh phần chuẩn.</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2 rounded-xl bg-surface border border-[#dcebe8] cursor-pointer">
+                <input type="checkbox" data-rule="normalizeExTest" class="norm-rule mt-0.5 accent-emeraldMain" checked />
+                <div>
+                  <div class="font-semibold text-emeraldDeep">3. Chuẩn hóa lệnh <code class="font-mono">ex_test</code></div>
+                  <div class="text-[11px] text-slate-500">Đổi <code class="font-mono">\choice[2]</code>/<code class="font-mono">\choicex</code> → <code class="font-mono">\choice</code>; <code class="font-mono">\choiceTFt</code> → <code class="font-mono">\choiceTF</code>; <code class="font-mono">\shortansx</code> → <code class="font-mono">\shortans</code>; <code class="font-mono">\true</code> → <code class="font-mono">\True</code>.</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2 rounded-xl bg-surface border border-[#dcebe8] cursor-pointer">
+                <input type="checkbox" data-rule="convertBtToEx" class="norm-rule mt-0.5 accent-emeraldMain" checked />
+                <div>
+                  <div class="font-semibold text-emeraldDeep">3b. Đổi <code class="font-mono">bt</code> / <code class="font-mono">cau</code> thành <code class="font-mono">ex</code></div>
+                  <div class="text-[11px] text-slate-500">Chuyển <code class="font-mono">\begin{bt}...\end{bt}</code> thành <code class="font-mono">\begin{ex}...\end{ex}</code>.</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2 rounded-xl bg-surface border border-[#dcebe8] cursor-pointer">
+                <input type="checkbox" data-rule="normalizeShortAns" class="norm-rule mt-0.5 accent-emeraldMain" checked />
+                <div>
+                  <div class="font-semibold text-emeraldDeep">4. Chuẩn hóa <code class="font-mono">\shortans{...}</code> cho khung 4 ô</div>
+                  <div class="text-[11px] text-slate-500">Xóa <code class="font-mono">$</code>, đổi <code class="font-mono">{,}</code> thành <code class="font-mono">,</code> (VD: <code class="font-mono">$11{,}8$</code> → <code class="font-mono">11,8</code>).</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2 rounded-xl bg-surface border border-[#dcebe8] cursor-pointer">
+                <input type="checkbox" data-rule="cleanUnicode" class="norm-rule mt-0.5 accent-emeraldMain" checked />
+                <div>
+                  <div class="font-semibold text-emeraldDeep">5. Làm sạch ký tự lỗi <code class="font-mono">pdflatex</code></div>
+                  <div class="text-[11px] text-slate-500">Xóa BOM, NBSP; đổi <code class="font-mono">≤ ≥ ≠ × ± ∞ − “ ”</code> sang lệnh LaTeX chuẩn.</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2 rounded-xl bg-surface border border-[#dcebe8] cursor-pointer">
+                <input type="checkbox" data-rule="formatIndent" class="norm-rule mt-0.5 accent-emeraldMain" checked />
+                <div>
+                  <div class="font-semibold text-emeraldDeep">6. Làm sạch khoảng trắng &amp; thụt dòng</div>
+                  <div class="text-[11px] text-slate-500">Chuẩn hóa dòng trống giữa các khối <code class="font-mono">\begin{ex}...\end{ex}</code>.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT WORKSPACE: Active Exam Editor (Before | After) -->
+        <div class="xl:col-span-8 space-y-4">
+          <!-- Active Exam Toolbar -->
+          <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-semibold text-slate-500">Tên file:</span>
+                  <div class="flex items-center rounded-xl border border-[#cde0dc] bg-surface overflow-hidden">
+                    <span class="px-2 py-1.5 text-xs font-mono text-slate-500 bg-[#e4f0ee]">data/</span>
+                    <input type="text" id="inputActiveExamName" class="w-28 px-2 py-1.5 text-xs sm:text-sm font-mono font-bold text-emeraldDeep bg-transparent focus:outline-none" />
+                    <span class="px-2 py-1.5 text-xs font-mono text-slate-500 bg-[#e4f0ee]">.tex</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-semibold text-slate-500">Mã đề riêng:</span>
+                  <input type="text" id="inputActiveExamCode" placeholder="Tự động" class="w-24 px-2.5 py-1.5 rounded-xl border border-[#cde0dc] text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emeraldMain" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btnNormalizeCurrent" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emeraldMain hover:bg-[#146e66] text-white shadow-sm transition cursor-pointer">
+                  <i data-lucide="wand-2" class="w-4 h-4"></i> Chuẩn hóa đề này
+                </button>
+                <button id="btnCopyNormalized" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-barBg hover:bg-[#d8f0ec] text-emeraldMain transition cursor-pointer">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy sau chuẩn hóa
+                </button>
+                <button id="btnDownloadNormalized" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-barBg text-emeraldDeep border border-[#bdd6d1] transition cursor-pointer">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải .tex
+                </button>
+              </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div id="examStatsBar" class="mt-3 pt-3 border-t border-[#e5f0ee] flex flex-wrap items-center gap-2 text-xs"></div>
+          </div>
+
+          <!-- 2-Column Code Comparison -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-3.5 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                  Trước chuẩn hóa (Đề gốc)
+                </span>
+                <span id="rawLineCount" class="text-[11px] font-mono text-slate-400">0 dòng</span>
+              </div>
+              <textarea id="textareaExamRaw" rows="24" placeholder="Dán mã LaTeX đề thi gốc vào đây..." class="code-editor w-full flex-1 p-3 rounded-xl bg-surface border border-[#d5e6e3] text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emeraldMain"></textarea>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-3.5 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-emeraldMain flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                  Sau chuẩn hóa (Sẵn sàng biên dịch)
+                </span>
+                <span id="normLineCount" class="text-[11px] font-mono text-slate-400">0 dòng</span>
+              </div>
+              <textarea id="textareaExamNorm" rows="24" placeholder="Bấm 'Chuẩn hóa đề này' để xem kết quả..." class="code-editor w-full flex-1 p-3 rounded-xl bg-[#0b1f1d] text-[#d5f0ec] border border-emeraldDeep text-xs focus:outline-none focus:ring-2 focus:ring-copper"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- TAB 3: KIỂM TRA LỖI & XEM TRƯỚC BẢNG ĐÁP ÁN                     -->
+    <!-- =============================================================== -->
+    <section id="tab-lint" class="tab-panel hidden space-y-5">
+      <!-- Exam Selector & Summary -->
+      <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <label class="text-xs sm:text-sm font-bold text-emeraldDeep">Đang kiểm tra đề:</label>
+          <select id="selectLintExam" class="px-3 py-2 rounded-xl border border-[#bdd6d1] bg-surface text-sm font-semibold text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-emeraldMain"></select>
+          <button id="btnRunLint" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emeraldMain hover:bg-[#146e66] text-white transition cursor-pointer">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Quét lại
+          </button>
+        </div>
+        <div id="lintSummaryBadges" class="flex flex-wrap items-center gap-2 text-xs"></div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- LEFT: Linter Report & Package Dependencies -->
+        <div class="xl:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-4 sm:p-5">
+            <h3 class="text-sm font-bold text-emeraldDeep flex items-center gap-2 mb-3">
+              <i data-lucide="bug" class="w-4 h-4 text-copper"></i>
+              Báo cáo kiểm tra lỗi biên dịch (LaTeX Linter)
+            </h3>
+            <div id="lintIssuesList" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-4 sm:p-5">
+            <h3 class="text-sm font-bold text-emeraldDeep flex items-center gap-2 mb-2.5">
+              <i data-lucide="boxes" class="w-4 h-4 text-copper"></i>
+              Gói &amp; Môi trường phát hiện trong đề
+            </h3>
+            <div id="lintDepsList" class="flex flex-wrap gap-2 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Visual Answer Key Preview (Matching PDF Last Page) -->
+        <div class="xl:col-span-7 bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-4 sm:p-6">
+          <!-- Header Banner -->
+          <div class="relative rounded-lg border border-emeraldMain/50 bg-barBg px-4 py-2.5 flex items-center justify-between overflow-hidden mb-5">
+            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-copper"></div>
+            <span class="px-3 py-1 rounded bg-emeraldMain border border-copper text-white text-sm font-extrabold tracking-wide ml-1">ĐÁP ÁN</span>
+            <span id="ansPreviewTitle" class="text-xs sm:text-sm font-bold text-emeraldMain">LẦN THỨ 1 - NĂM HỌC 2026-2027 — Mã đề 1001</span>
+          </div>
+
+          <div id="answerKeyPreviewContainer" class="space-y-5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- TAB 4: XUẤT DỰ ÁN & BIÊN DỊCH PDF                               -->
+    <!-- =============================================================== -->
+    <section id="tab-export" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Project Tree & Big Download Button -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-barBg text-emeraldMain flex items-center justify-center shrink-0">
+              <i data-lucide="folder-archive" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-emeraldDeep">Đóng gói dự án hoàn chỉnh (.ZIP)</h2>
+              <p class="text-xs text-slate-600">Gồm <code class="font-mono">main.tex</code>, toàn bộ đề đã chuẩn hóa trong <code class="font-mono">data/</code> và script biên dịch 2 lần tự động.</p>
+            </div>
+          </div>
+
+          <!-- Directory Tree -->
+          <div class="rounded-xl bg-[#0b1f1d] text-[#d5f0ec] p-4 font-mono text-xs leading-relaxed border border-emeraldDeep">
+            <div class="text-[#f0a575] font-bold mb-1">DuAnDeThi/</div>
+            <div>├── <span class="text-emerald-300 font-semibold">main.tex</span> <span class="text-slate-400">(từ mẫu đang chọn)</span></div>
+            <div>├── <span class="text-amber-300 font-semibold">data/</span></div>
+            <div id="exportTreeExams" class="pl-4 text-emerald-200"></div>
+            <div>├── <span class="text-sky-300">bien_dich_pdf.bat</span> <span class="text-slate-400">(Windows: chạy pdflatex 2 lần + mở PDF)</span></div>
+            <div>├── <span class="text-sky-300">bien_dich_pdf.sh</span> <span class="text-slate-400">(macOS/Linux: chạy pdflatex 2 lần)</span></div>
+            <div>└── <span class="text-slate-300">HUONG_DAN.txt</span></div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <button id="btnExportZipBig" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-extrabold bg-copper hover:bg-[#b25c28] text-white shadow-md transition cursor-pointer">
+              <i data-lucide="package-check" class="w-5 h-5"></i>
+              <span>Tải gói dự án hoàn chỉnh (.ZIP)</span>
+            </button>
+            <button id="btnExportMainOnly" class="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl text-sm font-bold bg-emeraldMain hover:bg-[#146e66] text-white transition cursor-pointer">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>Chỉ tải main.tex</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Compilation Guide -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-5">
+            <h3 class="text-sm font-bold text-emeraldMain flex items-center gap-2 mb-3">
+              <i data-lucide="monitor" class="w-4 h-4 text-copper"></i>
+              Cách 1: Biên dịch 1-Click trên máy tính (MiKTeX / TeX Live)
+            </h3>
+            <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <li>Giải nén file <code class="font-mono bg-surface px-1.5 py-0.5 rounded">DuAnDeThi.zip</code> vừa tải về.</li>
+              <li>Đảm bảo máy đã cài <b>MiKTeX</b> hoặc <b>TeX Live</b> và gói <code class="font-mono bg-surface px-1.5 py-0.5 rounded">ex_test.sty</code> (có thể đặt <code class="font-mono">ex_test.sty</code> ngay cạnh <code class="font-mono">main.tex</code>).</li>
+              <li>Trên Windows: nhấp đúp file <code class="font-mono bg-surface px-1.5 py-0.5 rounded font-semibold">bien_dich_pdf.bat</code>. Script sẽ tự động chạy <code class="font-mono">pdflatex</code> <b>2 lần liên tiếp</b> để số trang (<code class="font-mono">\layTongTrangDe</code>) và số câu (<code class="font-mono">\laySoCau</code>) hiển thị chuẩn xác không bị <code class="font-mono">??</code>, sau đó tự mở <code class="font-mono">main.pdf</code>.</li>
+              <li>Trên macOS/Linux: mở Terminal tại thư mục dự án và chạy <code class="font-mono bg-surface px-1.5 py-0.5 rounded">bash bien_dich_pdf.sh</code>.</li>
+            </ol>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#d5e6e3] shadow-sm p-5">
+            <h3 class="text-sm font-bold text-emeraldMain flex items-center gap-2 mb-3">
+              <i data-lucide="cloud" class="w-4 h-4 text-copper"></i>
+              Cách 2: Biên dịch trực tuyến trên Overleaf
+            </h3>
+            <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <li>Đăng nhập <b>Overleaf</b> &rarr; chọn <b>New Project</b> &rarr; <b>Upload Project</b> &rarr; chọn file <code class="font-mono bg-surface px-1.5 py-0.5 rounded">DuAnDeThi.zip</code>.</li>
+              <li>Vào <b>Menu</b> (góc trái trên) &rarr; mục <b>Compiler</b> chọn <b>pdfLaTeX</b>.</li>
+              <li>Nếu Overleaf báo thiếu gói <code class="font-mono">ex_test.sty</code>, hãy tải thêm file <code class="font-mono">ex_test.sty</code> vào thư mục gốc của dự án rồi bấm <b>Recompile</b>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: PASTE NEW MAIN.TEX TEMPLATE                                  -->
+  <!-- =================================================================== -->
+  <div id="modalPasteMain" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-5 space-y-4 border border-[#d5e6e3]">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-emeraldDeep flex items-center gap-2">
+          <i data-lucide="file-plus-2" class="w-5 h-5 text-copper"></i>
+          Thêm / Thay thế file <code class="font-mono">main.tex</code> mới
+        </h3>
+        <button id="btnClosePasteModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Tên mẫu mới</label>
+        <input type="text" id="inputNewTemplateName" placeholder="VD: Mẫu Navy Blue - Đề thi thử 2027" class="w-full px-3 py-2 rounded-xl border border-[#cde0dc] text-sm focus:outline-none focus:ring-2 focus:ring-emeraldMain" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Dán toàn bộ mã nguồn <code class="font-mono">main.tex</code></label>
+        <textarea id="textareaNewTemplateCode" rows="12" placeholder="\PassOptionsToPackage{...}&#10;\documentclass[12pt,a4paper]{article}..." class="code-editor w-full p-3 rounded-xl bg-surface border border-[#cde0dc] text-xs focus:outline-none focus:ring-2 focus:ring-emeraldMain"></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelPasteModal" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Hủy</button>
+        <button id="btnSavePastedTemplate" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emeraldMain hover:bg-[#146e66] text-white cursor-pointer">Lưu &amp; Phân tích mẫu này</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: RENAME TEMPLATE                                              -->
+  <!-- =================================================================== -->
+  <div id="modalRenameTemplate" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4 border border-[#d5e6e3]">
+      <h3 class="text-base font-bold text-emeraldDeep">Đổi tên mẫu <code class="font-mono">main.tex</code></h3>
+      <input type="text" id="inputRenameTemplate" class="w-full px-3 py-2 rounded-xl border border-[#cde0dc] text-sm focus:outline-none focus:ring-2 focus:ring-emeraldMain" />
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelRename" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Hủy</button>
+        <button id="btnConfirmRename" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emeraldMain hover:bg-[#146e66] text-white cursor-pointer">Lưu tên mới</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER                                        -->
+  <!-- =================================================================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =================================================================== -->
+  <!-- APPLICATION SCRIPT                                                  -->
+  <!-- =================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. VERBATIM DEFAULT DATA (USING String.raw TO PRESERVE 100% BACKSLASHES)
+    // =========================================================================
+    const DEFAULT_MAIN_TEX = String.raw`\PassOptionsToPackage{table,svgnames}{xcolor}
+\documentclass[12pt,a4paper]{article}
+\usepackage[top=1.55cm, bottom=1.80cm, left=1.4cm, right=1.4cm, headheight=1.08cm, headsep=0.35cm, footskip=0.95cm]{geometry}
+
+% =========================================================================
+% 1. FONT & TOÁN HỌC CHUẨN PDFLATEX
+% =========================================================================
+\usepackage[utf8]{vietnam}
+\usepackage{amsmath,amssymb,mathrsfs}
+\usepackage{array,multirow,makecell,tabularx}
+\usepackage{fancyhdr}
+\usepackage{refcount}
+
+\usepackage[loigiai]{ex_test}
+\usetikzlibrary{calc,positioning,arrows.meta,shapes.geometric,angles,quotes}
+
+\IfFileExists{tkz-euclide.sty}{\usepackage{tkz-euclide}}{}
+\IfFileExists{tkz-tab.sty}{\usepackage{tkz-tab}}{}
+\IfFileExists{pgfplots.sty}{%
+	\usepackage{pgfplots}%
+	\pgfplotsset{compat=newest}%
+}{}
+
+\renewcommand{\vec}[1]{\protect\overrightarrow{#1}}
+\newcommand{\hoac}[1]{\left[\begin{aligned}#1\end{aligned}\right.}
+\newcommand{\heva}[1]{\left\{\begin{aligned}#1\end{aligned}\right.}
+
+% =========================================================================
+% 2. KHAI BÁO THÔNG TIN ĐỀ THI & CÔNG TẮC ĐIỀU KHIỂN NHANH
+% =========================================================================
+\newcommand{\headerTrai}{GV: Đỗ Văn Dự}
+\newcommand{\headerPhai}{\copyright~2026--Present Dự Đỗ. All rights reserved.}
+
+\newcommand{\donViChuQuan}{SỞ GD\&ĐT BẮC NINH}
+\newcommand{\tenTruongHoacKy}{TRƯỜNG THPT HIỆP HÒA SỐ 3}
+\newcommand{\ghiChuTrang}{Đề thi gồm có \layTongTrangDe\ trang}
+
+\newcommand{\kyThi}{KHẢO SÁT CHẤT LƯỢNG ÔN TN THPT}
+\newcommand{\tenDeThi}{LẦN THỨ 1 - NĂM HỌC 2026-2027}
+\newcommand{\monThi}{Môn: TOÁN}
+\newcommand{\thoiLuong}{Thời gian: 90 phút, không kể thời gian phát đề}
+
+\newcommand{\maDeBatDau}{1001}
+\newcommand{\maDeHienTai}{\maDeBatDau}
+
+\newcommand{\footerTrai}{\LaTeX: Dự Đỗ}
+\newcommand{\watermarkChu}{TIKZ}
+
+\newcommand{\CheDoXuat}{2}
+
+\newif\ifhienloigiai         \hienloigiaitrue
+\newif\ifhienDapAnTrucTiep   \hienDapAnTrucTieptrue
+\newif\ifhienBangDapAn       \hienBangDapAntrue
+\newif\ifhienWatermark       \hienWatermarktrue
+\newif\ifhienKhungThiSinh    \hienKhungThiSinhtrue
+\newif\ifhienOKetQua         \hienOKetQuatrue
+\newif\ifthemDauChamPhuongAn \themDauChamPhuongAnfalse
+\newif\ifresetCauMoiPhan     \resetCauMoiPhantrue
+\newif\ifresetTrangMoiDe     \resetTrangMoiDetrue
+
+\newcommand{\batOKetQua}{\global\hienOKetQuatrue}
+\newcommand{\tatOKetQua}{\global\hienOKetQuafalse}
+
+\ifnum\CheDoXuat=1
+	\hideansEX{ex}
+	\hienloigiaifalse
+	\hienDapAnTrucTiepfalse
+	\hienBangDapAnfalse
+\else
+	\ifnum\CheDoXuat=2
+		\hideansEX{ex}
+		\hienloigiaifalse
+		\hienDapAnTrucTiepfalse
+		\hienBangDapAntrue
+	\else
+		\hienloigiaitrue
+		\hienDapAnTrucTieptrue
+		\hienBangDapAntrue
+	\fi
+\fi
+
+% =========================================================================
+% 3. BẢNG MÀU EMERALD TEAL & COPPER (XANH NGỌC LỤC BẢO & ĐỒNG ĐỎ)
+% =========================================================================
+\definecolor{themeMain}{RGB}{15,88,82}        % Xanh ngọc lục bảo đậm
+\definecolor{themeDeep}{RGB}{8,52,48}         % Xanh lục sâu
+\definecolor{themeMid}{RGB}{46,138,128}       % Xanh teal trung tính
+\definecolor{barBg}{RGB}{236,248,246}         % Nền thanh tiêu đề & ô đáp án
+\definecolor{tblHeaderBg}{RGB}{212,238,234}   % Nền tiêu đề phụ
+\definecolor{rowOddFill}{RGB}{243,251,249}    % Nền hàng lẻ a, c
+\definecolor{rowEvenFill}{RGB}{252,255,254}   % Nền hàng chẵn b, d
+\definecolor{gridLine}{RGB}{176,214,208}      % Đường kẻ viền
+\definecolor{themeAccent}{RGB}{198,108,52}    % Đồng đỏ ánh ấm
+\definecolor{ansHighlight}{RGB}{198,54,48}    % Đỏ san hô nổi bật đáp án đúng
+
+% =========================================================================
+% 4. NHÃN "CÂU", LỜI GIẢI & PHƯƠNG ÁN A, B, C, D Ô VUÔNG BO GÓC
+% =========================================================================
+\makeatletter
+\newcommand{\@veNhanCau}[3]{%
+	\noindent{\bfseries\color{themeMain}#1~#2.}%
+	\if\relax\detokenize{#3}\relax\else
+		\ {\itshape\small\color{themeDeep}(#3)}%
+	\fi
+	\hspace{4pt}%
+}
+
+\let\orig@hideansEX\hideansEX
+\renewcommand{\hideansEX}[1]{%
+	\orig@hideansEX{#1}%
+	\def\@arg{#1}\def\@exname{ex}%
+	\ifx\@arg\@exname
+		\global\hienloigiaifalse
+	\fi
+}
+
+\renewcommand{\theex}{\arabic{ex}}
+
+\@ifpackageloaded{ntheorem}{%
+	\newtheoremstyle{emeraldCauEX}%
+	{\item[]\@veNhanCau{##1}{##2}{}}%
+	{\item[]\@veNhanCau{##1}{##2}{##3}}%
+	\theoremstyle{emeraldCauEX}%
+	\theorembodyfont{\normalfont}%
+	\renewtheorem{ex}{Câu}%
+	\renewcommand{\theex}{\arabic{ex}}%
+}{%
+	\renewcommand{\nameex}{Câu}%
+	\def\@begintheorem#1#2{\trivlist\item[]\@veNhanCau{#1}{#2}{}}%
+	\def\@opargbegintheorem#1#2#3{\trivlist\item[]\@veNhanCau{#1}{#2}{#3}}%
+}
+
+\renewcommand{\loigiaiEX}{%
+	\par\medskip\noindent
+	\tikz[baseline=(lg.base)]{%
+		\path[fill=themeMain, rounded corners=2.5pt] (0,0) rectangle (2.05cm,0.50cm);
+		\fill[themeAccent] (0,0) rectangle (3.5pt,0.50cm);
+		\node[text=white, font=\bfseries\footnotesize] (lg) at (1.06cm, 0.25cm) {Lời giải};
+	}\hspace{6pt}%
+}
+\ifdefined\enumEX \renewcommand{\enumEX}{\bfseries\color{themeMain}} \fi
+\def\qedEX{}
+
+% Phương án A, B, C, D ô vuông bo góc mềm mại
+\newcommand{\@formatOpt}[2]{%
+	\@checkMCTrue{#2}%
+	\if@mctrue
+		\ifhienDapAnTrucTiep
+			\tikz[baseline=(c.base)]{\node[rectangle, rounded corners=2.6pt, fill=ansHighlight, draw=ansHighlight, line width=0.8pt, text=white, font=\bfseries\footnotesize, inner sep=0pt, minimum size=5.0mm] (c) {#1};}\hspace{5pt}%
+		\else
+			\tikz[baseline=(c.base)]{\node[rectangle, rounded corners=2.6pt, fill=barBg, draw=themeMain!75, line width=0.8pt, text=themeMain, font=\bfseries\footnotesize, inner sep=0pt, minimum size=5.0mm] (c) {#1};}\hspace{5pt}%
+		\fi
+	\else
+		\tikz[baseline=(c.base)]{\node[rectangle, rounded corners=2.6pt, fill=barBg, draw=themeMain!75, line width=0.8pt, text=themeMain, font=\bfseries\footnotesize, inner sep=0pt, minimum size=5.0mm] (c) {#1};}\hspace{5pt}%
+	\fi
+	\begingroup\renewcommand{\True}{}\@inPhuongAn{#2}\endgroup
+}
+\makeatother
+
+% =========================================================================
+% 5. HEADER & FOOTER KIẾN TRÚC HIỆN ĐẠI (DẢI ĐÁY VÁT GÓC & NHÃN TRANG KÉP)
+% =========================================================================
+\newcommand{\veHeaderFooterNen}{%
+	\begin{tikzpicture}[remember picture, overlay]
+		\ifhienWatermark
+			\begin{scope}[shift={(current page.center)}, opacity=0.05]
+				\draw[themeMain, line width=1.6pt, rotate=45] (-2.2cm,-2.2cm) rectangle (2.2cm,2.2cm);
+				\draw[themeAccent, line width=1.1pt] (-2.2cm,-2.2cm) rectangle (2.2cm,2.2cm);
+				\node[text=themeMain, font=\bfseries\fontsize{26}{28}\selectfont] at (0,0) {\watermarkChu};
+			\end{scope}
+		\fi
+
+		% --- Header ---
+		\coordinate (NW) at (current page.north west);
+		\begin{scope}[shift={([xshift=1.4cm, yshift=-0.92cm]NW)}]
+			\draw[themeMain, line width=1.0pt] (0,0) -- (\textwidth, 0);
+			\path[fill=themeMain] (0,0) -- (5.20cm, 0) -- (5.48cm, 0.56cm) -- (0, 0.56cm) -- cycle;
+			\path[fill=themeAccent] (5.28cm, 0) -- (5.44cm, 0) -- (5.72cm, 0.56cm) -- (5.56cm, 0.56cm) -- cycle;
+			\path[fill=themeMain!35] (5.52cm, 0) -- (5.66cm, 0) -- (5.94cm, 0.56cm) -- (5.80cm, 0.56cm) -- cycle;
+			\node[anchor=west, text=white, font=\bfseries\small] at (10pt, 0.28cm) {{\color{themeAccent}\bfseries\textbar}\hspace{5pt}\headerTrai};
+			\node[anchor=east, text=themeMain, font=\bfseries\scriptsize] at (\textwidth, 0.26cm) {\headerPhai};
+		\end{scope}
+
+		% --- Footer Kiến Trúc: Thanh nền bo góc dưới + Nhãn số trang vát 2 đầu ---
+		\coordinate (SW) at (current page.south west);
+		\coordinate (SE) at (current page.south east);
+		\coordinate (SC) at (current page.south);
+
+		% Khung nền chân trang thanh lịch
+		\fill[barBg, rounded corners=3.5pt]
+			([xshift=1.4cm, yshift=0.44cm]SW) rectangle ([xshift=-1.4cm, yshift=0.92cm]SE);
+		\draw[themeMain!55, line width=0.65pt, rounded corners=3.5pt]
+			([xshift=1.4cm, yshift=0.44cm]SW) rectangle ([xshift=-1.4cm, yshift=0.92cm]SE);
+		% Vạch nhấn đồng đỏ đầu trái
+		\fill[themeAccent, rounded corners=2pt]
+			([xshift=1.4cm, yshift=0.44cm]SW) rectangle ([xshift=1.54cm, yshift=0.92cm]SW);
+
+		% Thông tin trái & phải
+		\node[anchor=west, text=themeDeep, font=\bfseries\scriptsize]
+			at ([xshift=1.72cm, yshift=0.68cm]SW) {\footerTrai\ {\color{themeAccent}//}\ \monThi};
+		\node[anchor=east, text=themeDeep, font=\bfseries\scriptsize]
+			at ([xshift=-1.65cm, yshift=0.68cm]SE) {Mã đề: \maDeHienTai};
+
+		% Thẻ số trang vát chéo 2 đầu nổi bật ở giữa chân trang
+		\begin{scope}[shift={([yshift=0.44cm]SC)}]
+			\path[fill=themeMain]
+				(-1.45cm, 0) -- (1.45cm, 0) -- (1.25cm, 0.48cm) -- (-1.25cm, 0.48cm) -- cycle;
+			\draw[themeAccent, line width=0.9pt]
+				(-1.25cm, 0.48cm) -- (1.25cm, 0.48cm);
+			\node[text=white, font=\bfseries\scriptsize] at (0, 0.24cm) {Trang \thepage\ / \layTongTrangDe};
+		\end{scope}
+	\end{tikzpicture}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[L]{\veHeaderFooterNen}
+
+\fancypagestyle{plain}{%
+	\fancyhf{}%
+	\renewcommand{\headrulewidth}{0pt}%
+	\renewcommand{\footrulewidth}{0pt}%
+	\fancyhead[L]{\veHeaderFooterNen}%
+}
+
+% =========================================================================
+% 6. TIÊU ĐỀ ĐỀ THI & THÔNG TIN THÍ SINH ĐẦU TRANG 1
+% =========================================================================
+\newcommand{\bannerDeThi}{%
+	\thispagestyle{plain}%
+	\noindent
+	\begin{minipage}[t]{0.42\textwidth}
+		\centering
+		{\bfseries\normalsize\color{themeMain} \donViChuQuan}\\[1.5pt]
+		{\bfseries\normalsize\color{themeDeep} \tenTruongHoacKy}\\[1.5pt]
+		{\itshape\small\color{themeMid} (\ghiChuTrang)}
+	\end{minipage}%
+	\hfill
+	\begin{minipage}[t]{0.56\textwidth}
+		\centering
+		{\bfseries\normalsize\color{themeMain} \kyThi}\\[1.5pt]
+		{\bfseries\normalsize\color{themeDeep} \tenDeThi}\\[1.5pt]
+		{\bfseries\normalsize\color{themeMain} \monThi}\\[1.5pt]
+		{\itshape\small\color{themeDeep!85} \thoiLuong}
+	\end{minipage}\par
+	\ifhienKhungThiSinh
+		\vspace{3.5mm}\noindent
+		{\bfseries\small\color{themeDeep} Họ và tên thí sinh:}\ {\color{themeMain!60}\dotfill}\ 
+		{\bfseries\small\color{themeDeep} Số báo danh:}\ \makebox[2.3cm]{\color{themeMain!60}\dotfill}\ 
+		{\setlength{\fboxsep}{3.5pt}\setlength{\fboxrule}{0.75pt}\color{themeMain}\fbox{\color{themeDeep}\bfseries\small Mã đề: {\color{themeMain}\maDeHienTai}}}\par
+	\fi
+	\vspace{2.5mm}%
+}
+
+% =========================================================================
+% 7. HỆ THỐNG TIÊU ĐỀ PHẦN KHUNG THẺ ĐÔI & TEM SỐ LA MÃ NỔI
+% =========================================================================
+\makeatletter
+\newwrite\primath@ansout
+\newcounter{deSo}      \setcounter{deSo}{0}
+\newcounter{phan}      \setcounter{phan}{0}
+\newcounter{idxphan}
+\newcounter{soCauDaGhi}
+\newif\ifansopen       \ansopenfalse
+\newif\ifhetdeprinted  \hetdeprintedfalse
+\newif\ifbangdapanprinted \bangdapanprintedfalse
+\def\curpart{0}
+\def\@curLoaiCau{}
+
+\newcommand{\@ghiDapAn}[1]{%
+	\ifansopen
+		\immediate\write\primath@ansout{\string\primathAnsItem{\arabic{ex}}{\unexpanded{#1}}}%
+	\fi
+}
+
+\newcommand{\veTieudePhan}[3]{%
+	\par\medskip\noindent
+	\begin{tikzpicture}
+		% Thanh nền chính bo góc
+		\fill[barBg, rounded corners=3.5pt] (0,0) rectangle (\textwidth, 0.72cm);
+		\draw[themeMain!55, line width=0.65pt, rounded corners=3.5pt] (0,0) rectangle (\textwidth, 0.72cm);
+		% Vạch nhấn đồng đỏ bên trái
+		\fill[themeAccent, rounded corners=2pt] (0,0) rectangle (4.5pt, 0.72cm);
+		% Tem số La Mã nổi bật
+		\node[
+			anchor=west,
+			fill=themeMain,
+			draw=themeAccent,
+			line width=0.7pt,
+			rounded corners=2.8pt,
+			text=white,
+			font=\bfseries\normalsize,
+			inner xsep=10pt,
+			inner ysep=3.2pt
+		] at (10pt, 0.36cm) {PHẦN #1};
+		% Tiêu đề chính của phần
+		\node[anchor=west, text=themeDeep, font=\bfseries\normalsize] at (2.85cm, 0.36cm) {#2};
+		% Nhãn số câu bên phải
+		\node[anchor=east, text=themeMain, font=\bfseries\footnotesize] at (\textwidth - 10pt, 0.36cm) {\laySoCau{socau_d\arabic{deSo}_p\curpart}~câu};
+	\end{tikzpicture}\par\nopagebreak
+	\if\relax\detokenize{#3}\relax\else
+		{\itshape\small\color{themeDeep!85}\hspace{0.25cm}#3}\par\nopagebreak
+	\fi
+	\vspace{2mm}\nopagebreak
+}
+
+\newcommand{\ketthucPhan}{%
+	\ifansopen
+		\begingroup
+		\edef\@currentlabel{\arabic{soCauDaGhi}}%
+		\label{socau_d\arabic{deSo}_p\curpart}%
+		\endgroup
+		\immediate\closeout\primath@ansout
+		\global\ansopenfalse
+	\fi
+}
+
+\newcommand{\ketthucDe}{%
+	\ketthucPhan
+	\ifnum\value{deSo}>0
+		\begingroup
+		\edef\@currentlabel{\arabic{page}}%
+		\label{tongtrang_d\arabic{deSo}}%
+		\endgroup
+	\fi
+}
+
+\newcommand{\laySoCau}[1]{%
+	\ifnum\getrefnumber{#1}>0 \getrefnumber{#1}\else ??\fi
+}
+
+\newcommand{\layTongTrangDe}{%
+	\ifnum\getrefnumber{tongtrang_d\arabic{deSo}}>0 \getrefnumber{tongtrang_d\arabic{deSo}}\else ??\fi
+}
+
+\newcommand{\batdauDeMoi}[1]{%
+	\ketthucDe
+	\stepcounter{deSo}%
+	\setcounter{phan}{0}%
+	\setcounter{ex}{0}%
+	\setcounter{soCauDaGhi}{0}%
+	\gdef\@curLoaiCau{}%
+	\global\hetdeprintedfalse
+	\global\bangdapanprintedfalse
+	\gdef\maDeHienTai{#1}%
+	\ifresetTrangMoiDe
+		\setcounter{page}{1}%
+	\fi
+	\bannerDeThi
+}
+
+\newcommand{\ngatPhan}[1]{%
+	\ketthucPhan
+	\stepcounter{phan}%
+	\xdef\curpart{\arabic{phan}}%
+	\expandafter\xdef\csname loaiphan@\arabic{deSo}@\curpart\endcsname{#1}%
+	\gdef\@curLoaiCau{#1}%
+	\ifresetCauMoiPhan
+		\setcounter{ex}{0}%
+		\setcounter{soCauDaGhi}{0}%
+	\fi
+	\xdef\cauBatDauPhan{\the\numexpr\value{ex}+1\relax}%
+	\immediate\openout\primath@ansout=ans_d\arabic{deSo}_p\curpart.tex\relax
+	\global\ansopentrue
+}
+
+\newcommand{\@kiemTraChuyenPhan}[1]{%
+	\def\@newLoai{#1}%
+	\ifnum\value{phan}=0
+		\stepcounter{phan}%
+		\xdef\curpart{\arabic{phan}}%
+		\expandafter\xdef\csname loaiphan@\arabic{deSo}@\curpart\endcsname{#1}%
+		\setcounter{soCauDaGhi}{0}%
+		\immediate\openout\primath@ansout=ans_d\arabic{deSo}_p\curpart.tex\relax
+		\global\ansopentrue
+		\gdef\@curLoaiCau{#1}%
+	\else
+		\ifx\@curLoaiCau\@empty
+			\gdef\@curLoaiCau{#1}%
+		\else
+			\ifx\@curLoaiCau\@newLoai\else
+				\ngatPhan{#1}%
+			\fi
+		\fi
+	\fi
+}
+
+\newcommand{\batdauPhan}[3]{%
+	\ngatPhan{#1}%
+	\veTieudePhan{\Roman{phan}}{#2}{#3}%
+}
+
+\newcommand{\phanI}{%
+	\batdauPhan{MC}
+	{Câu hỏi trắc nghiệm nhiều phương án lựa chọn}
+	{Thí sinh trả lời từ câu \cauBatDauPhan\ đến câu \laySoCau{socau_d\arabic{deSo}_p\curpart}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.}%
+}
+
+\newcommand{\phanII}{%
+	\batdauPhan{TF}
+	{Câu hỏi trắc nghiệm đúng sai}
+	{Thí sinh trả lời từ câu \cauBatDauPhan\ đến câu \laySoCau{socau_d\arabic{deSo}_p\curpart}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.}%
+}
+
+\newcommand{\phanIII}{%
+	\batdauPhan{SA}
+	{Câu hỏi trắc nghiệm trả lời ngắn}
+	{Thí sinh trả lời từ câu \cauBatDauPhan\ đến câu \laySoCau{socau_d\arabic{deSo}_p\curpart}.}%
+}
+
+\newcommand{\phanIV}{%
+	\batdauPhan{TL}
+	{Tự luận}
+	{Thí sinh trình bày lời giải chi tiết từ câu \cauBatDauPhan\ đến câu \laySoCau{socau_d\arabic{deSo}_p\curpart}.}%
+}
+
+% =========================================================================
+% 8. ĐỊNH DẠNG 3 DẠNG TRẮC NGHIỆM (PHẦN I, II, III)
+% =========================================================================
+\ExplSyntaxOn
+\cs_new_protected:Npn \__primath_in_phuong_an:n #1
+{
+	\tl_set:Nn \l_tmpa_tl { #1 }
+	\tl_trim_spaces:N \l_tmpa_tl
+	\tl_use:N \l_tmpa_tl
+	\ifthemDauChamPhuongAn
+		\tl_if_empty:NF \l_tmpa_tl
+		{
+			\tl_reverse:N \l_tmpa_tl
+			\exp_args:No \tl_if_eq:nnF { \tl_head:N \l_tmpa_tl } { . }
+			{ . }
+		}
+	\fi
+}
+\cs_new_eq:NN \@inPhuongAn \__primath_in_phuong_an:n
+\ExplSyntaxOff
+
+\newif\if@mctrue
+\newbox\@mcBoxA \newbox\@mcBoxB \newbox\@mcBoxC \newbox\@mcBoxD
+\newdimen\@mcMaxW
+\newdimen\@mcIndent
+\newdimen\@mcAvailW
+
+\newcommand{\@checkMCTrue}[1]{%
+	\global\@mctruefalse
+	\begingroup
+	\renewcommand{\True}{\global\@mctruetrue}%
+	\renewcommand{\label}[1]{}%
+	\renewcommand{\stepcounter}[1]{}%
+	\renewcommand{\refstepcounter}[1]{}%
+	\setbox0=\vbox{\hsize=\linewidth #1}%
+	\endgroup
+}
+
+\newcommand{\@customChoice}[5][]{%
+	\@kiemTraChuyenPhan{MC}%
+	\setcounter{soCauDaGhi}{\value{ex}}%
+	\begingroup
+	\def\ans@mc{}%
+	\@checkMCTrue{#2}\if@mctrue \def\ans@mc{A}\fi
+	\@checkMCTrue{#3}\if@mctrue \def\ans@mc{B}\fi
+	\@checkMCTrue{#4}\if@mctrue \def\ans@mc{C}\fi
+	\@checkMCTrue{#5}\if@mctrue \def\ans@mc{D}\fi
+	\expandafter\@ghiDapAn\expandafter{\ans@mc}%
+	\endgroup
+	\setbox\@mcBoxA=\hbox{\@formatOpt{A}{#2}}%
+	\setbox\@mcBoxB=\hbox{\@formatOpt{B}{#3}}%
+	\setbox\@mcBoxC=\hbox{\@formatOpt{C}{#4}}%
+	\setbox\@mcBoxD=\hbox{\@formatOpt{D}{#5}}%
+	\@mcMaxW=\wd\@mcBoxA
+	\ifdim\wd\@mcBoxB>\@mcMaxW \@mcMaxW=\wd\@mcBoxB \fi
+	\ifdim\wd\@mcBoxC>\@mcMaxW \@mcMaxW=\wd\@mcBoxC \fi
+	\ifdim\wd\@mcBoxD>\@mcMaxW \@mcMaxW=\wd\@mcBoxD \fi
+	\@mcIndent=0.45cm
+	\@mcAvailW=\dimexpr\linewidth - \@mcIndent\relax
+	\par\nopagebreak\vspace{3pt}\noindent\hspace*{\@mcIndent}%
+	\ifdim\@mcMaxW<\dimexpr 0.25\@mcAvailW - 5pt\relax
+		\makebox[0.25\@mcAvailW][l]{\box\@mcBoxA}%
+		\makebox[0.25\@mcAvailW][l]{\box\@mcBoxB}%
+		\makebox[0.25\@mcAvailW][l]{\box\@mcBoxC}%
+		\makebox[0.25\@mcAvailW][l]{\box\@mcBoxD}\par
+	\else
+		\ifdim\@mcMaxW<\dimexpr 0.50\@mcAvailW - 6pt\relax
+			\makebox[0.50\@mcAvailW][l]{\box\@mcBoxA}%
+			\makebox[0.50\@mcAvailW][l]{\box\@mcBoxB}\par\vspace{3pt}\noindent\hspace*{\@mcIndent}%
+			\makebox[0.50\@mcAvailW][l]{\box\@mcBoxC}%
+			\makebox[0.50\@mcAvailW][l]{\box\@mcBoxD}\par
+		\else
+			\@formatOpt{A}{#2}\par\vspace{3pt}\noindent\hspace*{\@mcIndent}%
+			\@formatOpt{B}{#3}\par\vspace{3pt}\noindent\hspace*{\@mcIndent}%
+			\@formatOpt{C}{#4}\par\vspace{3pt}\noindent\hspace*{\@mcIndent}%
+			\@formatOpt{D}{#5}\par
+		\fi
+	\fi
+}
+
+\newif\if@tftrue
+\newbox\@tfbox
+\newdimen\@tfht \newdimen\@tfwY \newdimen\@tfwM \newdimen\@tfwD \newdimen\@tfwS
+
+\newcommand{\@checkTrue}[1]{%
+	\global\@tftruefalse
+	\begingroup
+	\renewcommand{\True}{\global\@tftruetrue}%
+	\renewcommand{\label}[1]{}%
+	\renewcommand{\stepcounter}[1]{}%
+	\renewcommand{\refstepcounter}[1]{}%
+	\setbox0=\vbox{\hsize=\linewidth #1}%
+	\endgroup
+}
+\newcommand{\@inMenhDe}[1]{\begingroup\renewcommand{\True}{}#1\endgroup}
+
+\newcommand{\@veHangDungSai}[4]{%
+	\@checkTrue{#2}%
+	\@tfwY=0.78cm
+	\@tfwD=1.18cm
+	\@tfwS=1.18cm
+	\@tfwM=\dimexpr\textwidth - \@tfwY - \@tfwD - \@tfwS\relax
+	\setbox\@tfbox=\vbox{%
+		\hsize=\dimexpr\@tfwM - 10pt\relax
+		\linewidth=\hsize
+		\noindent \@inMenhDe{#2}\par
+	}%
+	\@tfht=\dimexpr\ht\@tfbox + \dp\@tfbox + 10pt\relax
+	\ifdim\@tfht<0.78cm \@tfht=0.78cm \fi
+	\ifnum#3=1
+		\def\@bgCard{rowOddFill}%
+	\else
+		\def\@bgCard{rowEvenFill}%
+	\fi
+	\noindent
+	\makebox[\textwidth][l]{%
+		\begin{tikzpicture}
+			\ifnum#4=1
+				\begin{scope}
+					\clip (0,0) rectangle (\textwidth, \@tfht);
+					\fill[\@bgCard, rounded corners=4pt] (0,0) rectangle (\textwidth, \@tfht + 5pt);
+				\end{scope}
+				\draw[themeMain!75, line width=0.65pt]
+					(0,\@tfht) -- (0, 4pt) arc[start angle=180, end angle=270, radius=4pt] -- (\textwidth - 4pt, 0) arc[start angle=270, end angle=360, radius=4pt] -- (\textwidth, \@tfht);
+			\else
+				\fill[\@bgCard] (0,0) rectangle (\textwidth, \@tfht);
+				\draw[gridLine, line width=0.45pt] (0,0) -- (\textwidth,0);
+				\draw[themeMain!75, line width=0.65pt] (0,0) -- (0,\@tfht) (\textwidth,0) -- (\textwidth,\@tfht);
+			\fi
+			\node[
+				fill=themeMain,
+				rounded corners=2pt,
+				text=white,
+				font=\bfseries\footnotesize,
+				minimum size=4.6mm,
+				inner sep=0pt
+			] at (0.52\@tfwY, 0.5\@tfht) {#1};
+			\node[anchor=west, inner sep=0pt] at (\@tfwY + 3pt, 0.5\@tfht) {\box\@tfbox};
+			\pgfmathsetlengthmacro{\cxD}{\@tfwY + \@tfwM + 0.5\@tfwD}
+			\if@tftrue
+				\ifhienDapAnTrucTiep
+					\filldraw[fill=themeMain, draw=themeMain, line width=0.7pt] (\cxD, 0.5\@tfht) circle (4.6pt);
+				\else
+					\filldraw[fill=white, draw=themeMain!45, line width=0.65pt] (\cxD, 0.5\@tfht) circle (4.6pt);
+				\fi
+			\else
+				\filldraw[fill=white, draw=themeMain!45, line width=0.65pt] (\cxD, 0.5\@tfht) circle (4.6pt);
+			\fi
+			\pgfmathsetlengthmacro{\cxS}{\@tfwY + \@tfwM + \@tfwD + 0.5\@tfwS}
+			\if@tftrue
+				\filldraw[fill=white, draw=themeMain!45, line width=0.65pt] (\cxS, 0.5\@tfht) circle (4.6pt);
+			\else
+				\ifhienDapAnTrucTiep
+					\filldraw[fill=themeMain, draw=themeMain, line width=0.7pt] (\cxS, 0.5\@tfht) circle (4.6pt);
+				\else
+					\filldraw[fill=white, draw=themeMain!45, line width=0.65pt] (\cxS, 0.5\@tfht) circle (4.6pt);
+				\fi
+			\fi
+		\end{tikzpicture}%
+	}%
+}
+
+\newcommand{\@customChoiceTF}[5][]{%
+	\@kiemTraChuyenPhan{TF}%
+	\setcounter{soCauDaGhi}{\value{ex}}%
+	\begingroup
+	\def\ans@tf{}%
+	\@checkTrue{#2}\edef\ans@tf{\ans@tf\if@tftrue T\else F\fi}%
+	\@checkTrue{#3}\edef\ans@tf{\ans@tf\if@tftrue T\else F\fi}%
+	\@checkTrue{#4}\edef\ans@tf{\ans@tf\if@tftrue T\else F\fi}%
+	\@checkTrue{#5}\edef\ans@tf{\ans@tf\if@tftrue T\else F\fi}%
+	\expandafter\@ghiDapAn\expandafter{\ans@tf}%
+	\endgroup
+	\@tfwY=0.78cm
+	\@tfwD=1.18cm
+	\@tfwS=1.18cm
+	\@tfwM=\dimexpr\textwidth - \@tfwY - \@tfwD - \@tfwS\relax
+	\par\vspace{4pt}\noindent
+	\makebox[\textwidth][l]{%
+		\begin{tikzpicture}
+			\begin{scope}
+				\clip (0,0) rectangle (\textwidth, 0.60cm);
+				\fill[themeMain, rounded corners=4pt] (0,-5pt) rectangle (\textwidth, 0.60cm);
+			\end{scope}
+			\draw[themeMain, line width=0.65pt]
+				(0,0) -- (0, 0.60cm - 4pt) arc[start angle=180, end angle=90, radius=4pt] -- (\textwidth - 4pt, 0.60cm) arc[start angle=90, end angle=0, radius=4pt] -- (\textwidth, 0);
+			\node[anchor=west, text=white, font=\bfseries\small] at (8pt, 0.30cm) {Phát biểu};
+			\node[text=white, font=\bfseries\small] at (\@tfwY + \@tfwM + 0.5\@tfwD, 0.30cm) {Đúng};
+			\node[text=white, font=\bfseries\small] at (\@tfwY + \@tfwM + \@tfwD + 0.5\@tfwS, 0.30cm) {Sai};
+		\end{tikzpicture}%
+	}\par\nointerlineskip\nopagebreak
+	\@veHangDungSai{a}{#2}{1}{0}\par\nointerlineskip\penalty-50
+	\@veHangDungSai{b}{#3}{0}{0}\par\nointerlineskip\penalty-50
+	\@veHangDungSai{c}{#4}{1}{0}\par\nointerlineskip\penalty-50
+	\@veHangDungSai{d}{#5}{0}{1}\par\vspace{3pt}%
+}
+
+\def\@cOne{}\def\@cTwo{}\def\@cThree{}\def\@cFour{}
+\def\@tokNil{\@nil}
+\def\@tokDollar{$}
+\newcount\@saIdx
+\newcommand{\@parseShortAns}[1]{%
+	\def\@cOne{}\def\@cTwo{}\def\@cThree{}\def\@cFour{}%
+	\@saIdx=0\relax
+	\@scanSA#1\@nil
+}
+\def\@scanSA#1{%
+	\def\@tmpTok{#1}%
+	\ifx\@tmpTok\@tokNil
+		\let\@nextSA\relax
+	\else
+		\ifx\@tmpTok\@tokDollar
+			\let\@nextSA\@scanSA
+		\else
+			\ifx\@tmpTok\@empty
+				\let\@nextSA\@scanSA
+			\else
+				\advance\@saIdx by 1\relax
+				\ifnum\@saIdx=1 \def\@cOne{#1}\fi
+				\ifnum\@saIdx=2 \def\@cTwo{#1}\fi
+				\ifnum\@saIdx=3 \def\@cThree{#1}\fi
+				\ifnum\@saIdx=4 \def\@cFour{#1}\fi
+				\let\@nextSA\@scanSA
+			\fi
+		\fi
+	\fi
+	\@nextSA
+}
+
+\newcommand{\@customShortAns}[2][]{%
+	\@kiemTraChuyenPhan{SA}%
+	\setcounter{soCauDaGhi}{\value{ex}}%
+	\@ghiDapAn{#2}%
+	\ifhienOKetQua
+		\@parseShortAns{#2}%
+		\par\nopagebreak\vspace{3pt}\noindent\hfill
+		\begin{tikzpicture}
+			\node[anchor=east, text=themeMain, font=\bfseries\itshape\small] at (-5pt, 0.36cm) {Đáp án};
+			\fill[white, rounded corners=3.5pt] (0,0) rectangle (3.12cm, 0.72cm);
+			\draw[themeMain!80, line width=0.65pt, rounded corners=3.5pt] (0,0) rectangle (3.12cm, 0.72cm);
+			\draw[gridLine, line width=0.5pt]
+				(0.78cm,0) -- (0.78cm,0.72cm)
+				(1.56cm,0) -- (1.56cm,0.72cm)
+				(2.34cm,0) -- (2.34cm,0.72cm);
+			\ifhienDapAnTrucTiep
+				\node[text=themeMain, font=\bfseries\normalsize] at (0.39cm, 0.36cm) {\@cOne};
+				\node[text=themeMain, font=\bfseries\normalsize] at (1.17cm, 0.36cm) {\@cTwo};
+				\node[text=themeMain, font=\bfseries\normalsize] at (1.95cm, 0.36cm) {\@cThree};
+				\node[text=themeMain, font=\bfseries\normalsize] at (2.73cm, 0.36cm) {\@cFour};
+			\fi
+		\end{tikzpicture}\par\vspace{3pt}%
+	\else
+		\par
+	\fi
+}
+
+\newcommand{\@khoaLenhEX}{%
+	\let\choice\@customChoice
+	\let\choicex\@customChoice
+	\ifdefined\choice@num \let\choice@num\@customChoice \fi
+	\let\choiceTF\@customChoiceTF
+	\let\choiceTFx\@customChoiceTF
+	\ifdefined\choiceTFt \let\choiceTFt\@customChoiceTF \fi
+	\let\shortans\@customShortAns
+	\let\shortansx\@customShortAns
+}
+\@khoaLenhEX
+\AtBeginDocument{\@khoaLenhEX}
+\AtBeginEnvironment{ex}{\@khoaLenhEX}
+\AtEndEnvironment{ex}{%
+	\ifansopen
+		\setcounter{soCauDaGhi}{\value{ex}}%
+	\fi
+}
+
+% =========================================================================
+% 9. DÒNG CHỮ HẾT & TRANG BẢNG ĐÁP ÁN CÂN ĐỐI ĐẸP
+% =========================================================================
+\newcommand{\hetde}{%
+	\ifhetdeprinted\else
+		\global\hetdeprintedtrue
+		\par\vspace{7mm}\noindent
+		\makebox[\textwidth][c]{%
+			\begin{tikzpicture}
+				\draw[themeMain!25, line width=0.55pt] (-5.4cm, 0) -- (-1.6cm, 0);
+				\draw[themeMain!70, line width=0.9pt] (-3.5cm, 0) -- (-1.45cm, 0);
+				\draw[themeMain!70, line width=0.9pt] (1.45cm, 0) -- (3.5cm, 0);
+				\draw[themeMain!25, line width=0.55pt] (1.6cm, 0) -- (5.4cm, 0);
+				\node[diamond, fill=themeMain, inner sep=1.3pt] at (-1.45cm, 0) {};
+				\node[diamond, fill=themeAccent, inner sep=1.1pt] at (-1.78cm, 0) {};
+				\node[diamond, fill=themeMain, inner sep=1.3pt] at (1.45cm, 0) {};
+				\node[diamond, fill=themeAccent, inner sep=1.1pt] at (1.78cm, 0) {};
+				\node[
+					fill=themeMain,
+					draw=themeAccent,
+					line width=0.8pt,
+					rounded corners=3pt,
+					text=white,
+					font=\bfseries\small,
+					inner xsep=16pt,
+					inner ysep=3.2pt
+				] at (0,0) {HẾT};
+			\end{tikzpicture}%
+		}\par\medskip
+	\fi
+}
+
+\def\@tfA{}\def\@tfB{}\def\@tfC{}\def\@tfD{}
+\newcommand{\@parseTFKey}[1]{\@scanTFKey#1\relax\relax\relax\relax\@nil}
+\def\@scanTFKey#1#2#3#4#5\@nil{%
+	\def\@tfA{#1}\def\@tfB{#2}\def\@tfC{#3}\def\@tfD{#4}%
+}
+\def\@chuT{T}
+
+\newcommand{\@veOChipTF}[2]{%
+	\edef\@valTF{\zap@space#2 \@empty}%
+	\ifx\@valTF\@chuT
+		\tikz[baseline=(b.base)]{\node[fill=themeMain, draw=themeMain, rounded corners=2pt, text=white, font=\bfseries\scriptsize, minimum size=4.6mm, inner sep=0pt] (b) {Đ};}%
+	\else
+		\tikz[baseline=(b.base)]{\node[fill=white, draw=themeMain!45, rounded corners=2pt, text=themeDeep, font=\bfseries\scriptsize, minimum size=4.6mm, inner sep=0pt] (b) {S};}%
+	\fi
+}
+
+\newdimen\@colW \newdimen\@cellW \newdimen\@cellGap
+
+% Ô MC vạch nhấn đồng đỏ bên trái + nút đáp án nổi bật bên phải
+\newcommand{\@veOMC}[2]{%
+	\makebox[\@colW][l]{%
+		\begin{tikzpicture}
+			\fill[white, rounded corners=3pt] (0,0) rectangle (\@cellW, 0.72cm);
+			\draw[gridLine, line width=0.55pt, rounded corners=3pt] (0,0) rectangle (\@cellW, 0.72cm);
+			\fill[themeAccent, rounded corners=1.5pt] (0,0) rectangle (3pt, 0.72cm);
+			\node[anchor=west, text=themeDeep, font=\bfseries\footnotesize] at (9pt, 0.36cm) {Câu #1};
+			\node[
+				anchor=east,
+				fill=themeMain,
+				rounded corners=2.2pt,
+				text=white,
+				font=\bfseries\scriptsize,
+				minimum size=4.9mm,
+				inner sep=0pt
+			] at (\@cellW - 7pt, 0.36cm) {#2};
+		\end{tikzpicture}%
+	}\penalty0%
+}
+
+% Ô TF cân đối 3 cột/hàng
+\newcommand{\@veOTF}[2]{%
+	\@parseTFKey{#2}%
+	\makebox[\@colW][l]{%
+		\begin{tikzpicture}
+			\fill[white, rounded corners=3pt] (0,0) rectangle (\@cellW, 0.76cm);
+			\draw[gridLine, line width=0.55pt, rounded corners=3pt] (0,0) rectangle (\@cellW, 0.76cm);
+			\fill[themeAccent, rounded corners=1.5pt] (0,0) rectangle (3pt, 0.76cm);
+			\node[anchor=west, text=themeDeep, font=\bfseries\footnotesize] at (9pt, 0.38cm) {Câu #1};
+			\node[anchor=east, inner sep=0pt] at (\@cellW - 7pt, 0.38cm) {%
+				{\scriptsize\bfseries\color{themeMain}a}\hspace{2pt}\@veOChipTF{a}{\@tfA}\hspace{4.5pt}%
+				{\scriptsize\bfseries\color{themeMain}b}\hspace{2pt}\@veOChipTF{b}{\@tfB}\hspace{4.5pt}%
+				{\scriptsize\bfseries\color{themeMain}c}\hspace{2pt}\@veOChipTF{c}{\@tfC}\hspace{4.5pt}%
+				{\scriptsize\bfseries\color{themeMain}d}\hspace{2pt}\@veOChipTF{d}{\@tfD}%
+			};
+		\end{tikzpicture}%
+	}\penalty0%
+}
+
+% Ô SA cân đối 4 cột/hàng
+\newcommand{\@veOSA}[2]{%
+	\@parseShortAns{#2}%
+	\makebox[\@colW][l]{%
+		\begin{tikzpicture}
+			\fill[white, rounded corners=3pt] (0,0) rectangle (\@cellW, 0.76cm);
+			\draw[gridLine, line width=0.55pt, rounded corners=3pt] (0,0) rectangle (\@cellW, 0.76cm);
+			\fill[themeAccent, rounded corners=1.5pt] (0,0) rectangle (3pt, 0.76cm);
+			\node[anchor=west, text=themeDeep, font=\bfseries\footnotesize] at (9pt, 0.38cm) {Câu #1};
+			\begin{scope}[shift={(\@cellW - 2.02cm, 0.15cm)}]
+				\draw[themeMain!65, line width=0.55pt, rounded corners=2pt] (0.00cm, 0) rectangle (0.45cm, 0.46cm);
+				\draw[themeMain!65, line width=0.55pt, rounded corners=2pt] (0.48cm, 0) rectangle (0.93cm, 0.46cm);
+				\draw[themeMain!65, line width=0.55pt, rounded corners=2pt] (0.96cm, 0) rectangle (1.41cm, 0.46cm);
+				\draw[themeMain!65, line width=0.55pt, rounded corners=2pt] (1.44cm, 0) rectangle (1.89cm, 0.46cm);
+				\node[text=themeDeep, font=\bfseries\scriptsize] at (0.225cm, 0.23cm) {\@cOne};
+				\node[text=themeDeep, font=\bfseries\scriptsize] at (0.705cm, 0.23cm) {\@cTwo};
+				\node[text=themeDeep, font=\bfseries\scriptsize] at (1.185cm, 0.23cm) {\@cThree};
+				\node[text=themeDeep, font=\bfseries\scriptsize] at (1.665cm, 0.23cm) {\@cFour};
+			\end{scope}
+		\end{tikzpicture}%
+	}\penalty0%
+}
+
+\newcommand{\inBangTuFile}[3]{%
+	\begingroup
+	\@cellGap=6pt
+	\@cellW=\dimexpr(\textwidth - \numexpr#1-1\relax\@cellGap) / #1\relax
+	\@colW=\dimexpr\@cellW + \@cellGap\relax
+	\lineskip=5pt \lineskiplimit=1pt
+	\leftskip=0pt \rightskip=-\@cellGap \parfillskip=0pt plus 1fil\relax
+	\let\primathAnsItem#3
+	\IfFileExists{#2.tex}{\par\noindent\input{#2.tex}\par}{}%
+	\endgroup
+}
+
+\expandafter\newcommand\csname inbang@MC\endcsname[1]{\inBangTuFile{6}{#1}{\@veOMC}}
+\expandafter\newcommand\csname inbang@TF\endcsname[1]{\inBangTuFile{3}{#1}{\@veOTF}}
+\expandafter\newcommand\csname inbang@SA\endcsname[1]{\inBangTuFile{4}{#1}{\@veOSA}}
+\expandafter\newcommand\csname inbang@TL\endcsname[1]{}
+\def\tl@type{TL}
+
+\newcommand{\@tenPhanBangDapAn}[1]{%
+	\def\@tmpKieu{#1}%
+	\def\@kMC{MC}\def\@kTF{TF}\def\@kSA{SA}%
+	\ifx\@tmpKieu\@kMC Câu hỏi trắc nghiệm nhiều phương án lựa chọn\fi
+	\ifx\@tmpKieu\@kTF Câu hỏi trắc nghiệm đúng sai\fi
+	\ifx\@tmpKieu\@kSA Câu hỏi trắc nghiệm trả lời ngắn\fi
+}
+
+\newcommand{\inBangTungPhan}[1]{%
+	\ifnum#1<\numexpr\value{phan}+1\relax
+		\setcounter{idxphan}{#1}%
+		\edef\kieu{\csname loaiphan@\arabic{deSo}@#1\endcsname}%
+		\ifx\kieu\tl@type\else
+			\par\vspace{11pt}\noindent
+			\begin{tikzpicture}
+				\fill[barBg, rounded corners=3pt] (0,0) rectangle (\textwidth, 0.56cm);
+				\fill[themeAccent, rounded corners=2pt] (0,0) rectangle (4pt, 0.56cm);
+				\node[anchor=west, fill=themeMain, rounded corners=2.2pt, text=white, font=\bfseries\footnotesize, inner xsep=8pt, inner ysep=2.5pt] at (9pt, 0.28cm) {PHẦN \Roman{idxphan}};
+				\node[anchor=west, text=themeDeep, font=\bfseries\footnotesize] at (2.45cm, 0.28cm) {\@tenPhanBangDapAn{\kieu}};
+			\end{tikzpicture}\par\nopagebreak\vspace{5pt}\nopagebreak
+			\csname inbang@\kieu\endcsname{ans_d\arabic{deSo}_p#1}%
+		\fi
+		\expandafter\inBangTungPhan\expandafter{\the\numexpr#1+1\expandafter}%
+	\fi
+}
+
+\newcommand{\bangdapan}{%
+	\ifbangdapanprinted\else
+		\global\bangdapanprintedtrue
+		\ketthucPhan
+		\hetde
+		\ifhienBangDapAn
+			\newpage
+			\noindent
+			\begin{tikzpicture}
+				\fill[barBg, rounded corners=3.5pt] (0,0) rectangle (\textwidth, 0.80cm);
+				\draw[themeMain!55, line width=0.65pt, rounded corners=3.5pt] (0,0) rectangle (\textwidth, 0.80cm);
+				\fill[themeAccent, rounded corners=2pt] (0,0) rectangle (5pt, 0.80cm);
+				\node[anchor=west, fill=themeMain, draw=themeAccent, line width=0.7pt, rounded corners=3pt, text=white, font=\bfseries\large, inner xsep=12pt, inner ysep=3.5pt] at (12pt, 0.40cm) {ĐÁP ÁN};
+				\node[anchor=east, text=themeMain, font=\bfseries\small] at (\textwidth - 12pt, 0.40cm) {\tenDeThi\ -- Mã đề \maDeHienTai};
+			\end{tikzpicture}\par\vspace{4pt}%
+			\inBangTungPhan{1}%
+		\fi
+	\fi
+}
+\AtEndDocument{\ketthucDe}
+
+% =========================================================================
+% 10. LỆNH BIÊN DỊCH HÀNG LOẠT NHIỀU ĐỀ THI / TỰ ĐỘNG ĐÁNH MÃ ĐỀ TỪ 1001
+% =========================================================================
+\ExplSyntaxOn
+\seq_new:N \l__primath_de_seq
+\tl_new:N \l__primath_made_tl
+\tl_new:N \l__primath_file_tl
+\int_new:N \l__primath_tong_de_int
+\int_new:N \l__primath_dem_de_int
+
+\cs_new_protected:Npn \__primath_run_one_de:n #1
+{
+	\int_incr:N \l__primath_dem_de_int
+	\seq_set_split:Nnn \l__primath_de_seq { : } { #1 }
+	\int_compare:nNnTF { \seq_count:N \l__primath_de_seq } > { 1 }
+	{
+		\tl_set:Nx \l__primath_made_tl { \seq_item:Nn \l__primath_de_seq { 1 } }
+		\tl_set:Nx \l__primath_file_tl { \seq_item:Nn \l__primath_de_seq { 2 } }
+	}
+	{
+		\tl_set:Nx \l__primath_made_tl { \int_eval:n { \maDeBatDau + \value{deSo} } }
+		\tl_set:Nx \l__primath_file_tl { #1 }
+	}
+	\exp_args:NV \batdauDeMoi \l__primath_made_tl
+	\file_if_exist:nTF { \l__primath_file_tl .tex }
+	{
+		\exp_args:NV \input \l__primath_file_tl
+		\bangdapan
+	}
+	{
+		\par\vspace{5mm}
+		\noindent\fcolorbox{red!75!black}{red!8}{%
+			\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+				\textbf{\color{red!75!black}LỖI~KHÔNG~TÌM~THẤY~FILE:}~Không~tìm~thấy~tệp~\texttt{\tl_use:N \l__primath_file_tl .tex}~cho~Mã~đề~\textbf{\tl_use:N \l__primath_made_tl}.%
+			}%
+		}%
+	}
+	\int_compare:nNnF { \l__primath_dem_de_int } = { \l__primath_tong_de_int }
+	{
+		\newpage
+	}
+}
+
+\newcommand{\BienDichHangLoat}[1]
+{
+	\seq_set_from_clist:Nn \l_tmpa_seq { #1 }
+	\int_set:Nn \l__primath_tong_de_int { \seq_count:N \l_tmpa_seq }
+	\int_zero:N \l__primath_dem_de_int
+	\clist_map_inline:nn { #1 }
+	{
+		\__primath_run_one_de:n { ##1 }
+	}
+}
+\ExplSyntaxOff
+\makeatother
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.2mm}
+
+% =========================================================================
+% BẮT ĐẦU NỘI DUNG TÀI LIỆU
+% =========================================================================
+\begin{document}
+	
+	\BienDichHangLoat{
+		data/DE1
+	}
+	
+\end{document}`;
+
+    const SAMPLE_DE1_CLEAN = String.raw`\phanI
+\begin{ex}%[2D12-1]
+	Điểm cực đại của hàm số $y=x^3-3x^2-2$ là
+	\choice
+	{$x=-2$}
+	{$x=2$}
+	{$x=-6$}
+	{\True $x=0$}
+	\loigiai{
+		Tập xác định $D=\mathbb{R}$. Ta có $y'=3x^2-6x$.\\
+		$y'=0\Leftrightarrow x=0$ hoặc $x=2$.\\
+		Vì hệ số $a=1>0$ nên $y'$ mang dấu $-$ trên khoảng $(0;2)$ và mang dấu $+$ ở hai bên.\\
+		Do đó $y'$ đổi dấu từ dương sang âm khi qua $x=0$, nên hàm số đạt cực đại tại $x=0$.
+	}
+\end{ex}
+
+\begin{ex}
+	Đồ thị hàm số $y=\dfrac{x^2-2}{x+1}$ có tiệm cận đứng là đường thẳng
+	\choice
+	{\True $x=-1$}
+	{$y=1$}
+	{$x=1$}
+	{$y=-1$}
+	\loigiai{
+		Tập xác định $D=\mathbb{R}\setminus\{-1\}$.\\
+		Khi $x=-1$, tử số bằng $-1\ne 0$ nên $\lim\limits_{x\to(-1)^+} y$ và $\lim\limits_{x\to(-1)^-} y$ là vô cực.\\
+		Vậy tiệm cận đứng của đồ thị hàm số là đường thẳng $x=-1$.
+	}
+\end{ex}
+
+\begin{ex}%[2D1H3-1]
+	Giá trị nhỏ nhất của hàm số $y=(x-2)\mathrm{e}^x$ trên đoạn $[0;3]$ bằng
+	\choice
+	{$-2$}
+	{\True $-\mathrm{e}$}
+	{$0$}
+	{$\mathrm{e}^3$}
+	\loigiai{
+		Trên đoạn $[0;3]$, $y'=\mathrm{e}^x+(x-2)\mathrm{e}^x=(x-1)\mathrm{e}^x$.\\
+		$y'=0\Leftrightarrow x=1$. Ta có $y(0)=-2$; $y(1)=-\mathrm{e}$; $y(3)=\mathrm{e}^3$.\\
+		Vậy $\min\limits_{[0;3]} y=-\mathrm{e}$.
+	}
+\end{ex}
+
+\phanII
+\begin{ex}%[2D3H2-2]
+	Thống kê nhiệt độ cao nhất trong ngày của một số ngày, ta được mẫu số liệu ghép nhóm sau:
+	\begin{center}
+		\begin{tabular}{|c|c|c|c|c|c|c|}
+			\hline
+			\makecell{\textbf{Nhiệt độ cao nhất trong}\\\textbf{ngày ($^{\circ}$C)}} & $[24;26)$ & $[26;28)$ & $[28;30)$ & $[30;32)$ & $[32;34)$ & $[34;36)$ \\
+			\hline
+			\textbf{Số ngày} & $9$ & $9$ & $11$ & $6$ & $2$ & $3$ \\
+			\hline
+		\end{tabular}
+	\end{center}
+	\choiceTF
+	{Khoảng biến thiên của mẫu số liệu là $10$}
+	{\True Số trung bình của mẫu số liệu bằng $28{,}6$}
+	{\True Nhóm chứa tứ phân vị thứ nhất là nhóm $[26;28)$}
+	{Nếu bổ sung vào mẫu thêm $4$ ngày có nhiệt độ cao nhất trong ngày thuộc nhóm $[28;30)$ thì phương sai của mẫu số liệu mới tăng so với mẫu ban đầu}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Sai. $R=36-24=12$.
+			\itemch Đúng. $\overline{x}=28{,}6$.
+			\itemch Đúng. Nhóm chứa $Q_1$ là $[26;28)$.
+			\itemch Sai. Phương sai giảm.
+		\end{itemchoice}
+	}
+\end{ex}
+
+\begin{ex}%[2D1H4-1]
+	Cho hàm số $y=\dfrac{x^2-x+4}{x-1}$.
+	\choiceTF
+	{\True Đồ thị hàm số có tiệm cận đứng là đường thẳng $x=1$}
+	{Đạo hàm của hàm số là $y'=\dfrac{x^2-2x+5}{(x-1)^2}$}
+	{Đồ thị hàm số có tiệm cận xiên là đường thẳng $y=x-1$}
+	{Hàm số đạt cực đại tại $x=3$}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Đúng. Tiệm cận đứng là $x=1$.
+			\itemch Sai. $y'=\dfrac{x^2-2x-3}{(x-1)^2}$.
+			\itemch Sai. Tiệm cận xiên là $y=x$.
+			\itemch Sai. Hàm số đạt cực đại tại $x=-1$, cực tiểu tại $x=3$.
+		\end{itemchoice}
+	}
+\end{ex}
+
+\phanIII
+\begin{ex}%[2H2H2-6]
+	Một máy bay cất cánh từ vị trí $A(4;3;0)$ trên mặt đất và bay theo đường thẳng với vận tốc không đổi. Sau $4$ phút, máy bay ở vị trí $B(20;15;8)$ (đơn vị trên các trục là kilômét, mặt phẳng $(Oxy)$ là mặt đất). Giả sử máy bay giữ nguyên hướng bay và vận tốc, sau $8$ phút kể từ lúc cất cánh máy bay ở vị trí $C(a;b;c)$. Tính $a+b+c$.
+	\shortans{79}
+	\loigiai{
+		Máy bay chuyển động thẳng đều nên $\overrightarrow{AC}=2\overrightarrow{AB}=(32;24;16)$.\\
+		Suy ra $C(36;27;16)$. Vậy $a+b+c=79$.
+	}
+\end{ex}
+
+\begin{ex}%[2D1H2-1]
+	Gọi $y_{\text{CĐ}}$, $y_{\text{CT}}$ lần lượt là giá trị cực đại, giá trị cực tiểu của hàm số $y=\dfrac{x^2+x+7}{x+2}$. Tính $y_{\text{CĐ}}\cdot y_{\text{CT}}$.
+	\shortans{-27}
+	\loigiai{
+		Hàm số đạt cực đại tại $x=-5$, $y_{\text{CĐ}}=-9$; đạt cực tiểu tại $x=1$, $y_{\text{CT}}=3$.\\
+		Vậy $y_{\text{CĐ}}\cdot y_{\text{CT}}=-27$.
+	}
+\end{ex}
+
+\begin{ex}%[2D1V4-1]
+	Cho hàm số $y=\dfrac{2x+1}{x-1}$ có đồ thị $(C)$. Gọi $I$ là giao điểm hai đường tiệm cận của $(C)$. Tiếp tuyến của $(C)$ tại một điểm $M$ tuỳ ý thuộc $(C)$ cắt tiệm cận đứng và tiệm cận ngang lần lượt tại $A$ và $B$. Chu vi nhỏ nhất của tam giác $IAB$ bằng bao nhiêu (làm tròn kết quả đến hàng phần mười)?
+	\shortans{11,8}
+	\loigiai{
+		Ta có $IA\cdot IB=12$. Chu vi nhỏ nhất bằng $4\sqrt{3}+2\sqrt{6}\approx 11{,}83$.
+	}
+\end{ex}`;
+
+    const SAMPLE_DIRTY_RAW = String.raw`\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{vietnam}
+\usepackage{ex_test}
+\begin{document}
+\Opensolutionfile{ans}[ans/ans-DE1]
+
+\section*{PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn}
+\begin{bt}%[2D12-1]
+	Điểm cực đại của hàm số $y=x^3 − 3x^2 − 2$ là
+	\choice[2]
+	{$x=-2$}
+	{$x=2$}
+	{$x=-6$}
+	{\true $x=0$}
+	\loigiai{
+		Hàm số đạt cực đại tại $x=0$.
+	}
+\end{bt}
+
+\begin{ex}
+	Đồ thị hàm số $y=\dfrac{x^2-2}{x+1}$ có tiệm cận đứng là đường thẳng
+	\choicex
+	{\True $x=-1$}
+	{$y=1$}
+	{$x=1$}
+	{$y=-1$}
+	\loigiai{Tiệm cận đứng là $x=-1$.}
+\end{ex}
+
+\textbf{PHẦN II. Câu trắc nghiệm đúng sai}
+\begin{ex}%[2D1H4-1]
+	Cho hàm số $y=\dfrac{x^2-x+4}{x-1}$ với $x ≠ 1$.
+	\choiceTFt
+	{\True Đồ thị hàm số có tiệm cận đứng là đường thẳng $x=1$}
+	{Đạo hàm của hàm số là $y'=\dfrac{x^2-2x+5}{(x-1)^2}$}
+	{Đồ thị hàm số có tiệm cận xiên là đường thẳng $y=x-1$}
+	{Hàm số đạt cực đại tại $x=3$ và $y ≤ 10$}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Đúng.
+			\itemch Sai.
+			\itemch Sai.
+			\itemch Sai.
+		\end{itemchoice}
+	}
+\end{ex}
+
+PHẦN III. Câu trắc nghiệm trả lời ngắn
+\begin{ex}%[2D1V4-1]
+	Chu vi nhỏ nhất của tam giác $IAB$ bằng bao nhiêu (làm tròn đến hàng phần mười)?
+	\shortans[oly]{$11{,}8$}
+	\loigiai{Chu vi nhỏ nhất xấp xỉ $11{,}8$.}
+\end{ex}
+
+\begin{ex}%[2H2H2-6]
+	Tính $a+b+c$ với “tọa độ” điểm $C(36;27;16)$.
+	\shortansx{ $79$ }
+	\loigiai{Vậy $a+b+c=79$.}
+\end{ex}
+
+\hetde
+\bangdapan
+\Closesolutionfile{ans}
+\end{document}`;
+
+    // =========================================================================
+    // 2. COLOR DEFINITIONS & HELPERS
+    // =========================================================================
+    const COLOR_KEYS = [
+      { key: 'themeMain', label: 'Chính (Main)' },
+      { key: 'themeDeep', label: 'Đậm (Deep)' },
+      { key: 'themeMid', label: 'Trung (Mid)' },
+      { key: 'themeAccent', label: 'Nhấn (Accent)' },
+      { key: 'ansHighlight', label: 'Đáp án đúng' },
+      { key: 'barBg', label: 'Nền thanh' },
+      { key: 'tblHeaderBg', label: 'Nền tiêu đề' },
+      { key: 'rowOddFill', label: 'Hàng lẻ a,c' },
+      { key: 'rowEvenFill', label: 'Hàng chẵn b,d' },
+      { key: 'gridLine', label: 'Đường kẻ' },
+    ];
+
+    const CMD_KEYS = [
+      'headerTrai', 'headerPhai', 'donViChuQuan', 'tenTruongHoacKy',
+      'ghiChuTrang', 'kyThi', 'tenDeThi', 'monThi', 'thoiLuong',
+      'maDeBatDau', 'footerTrai', 'watermarkChu', 'CheDoXuat'
+    ];
+
+    const BOOL_KEYS = [
+      'hienWatermark', 'hienKhungThiSinh', 'hienOKetQua',
+      'themDauChamPhuongAn', 'resetCauMoiPhan', 'resetTrangMoiDe'
+    ];
+
+    function rgbToHex(r, g, b) {
+      const clamp = (n) => Math.max(0, Math.min(255, parseInt(n, 10) || 0));
+      return '#' + [clamp(r), clamp(g), clamp(b)].map((v) => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    function hexToRgbTuple(hex) {
+      const clean = hex.replace('#', '');
+      const r = parseInt(clean.substring(0, 2), 16) || 0;
+      const g = parseInt(clean.substring(2, 4), 16) || 0;
+      const b = parseInt(clean.substring(4, 6), 16) || 0;
+      return `${r},${g},${b}`;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-emeraldDeep text-white border-emeraldMain',
+        warning: 'bg-amber-600 text-white border-amber-700',
+        error: 'bg-red-600 text-white border-red-700',
+        info: 'bg-slate-800 text-white border-slate-700',
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 ${styles[type] || styles.success}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function copyTextToClipboard(text, successMsg = 'Đã sao chép vào clipboard!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('Không thể sao chép tự động.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // =========================================================================
+    // 3. BRACE-AWARE LATEX PARSING UTILITIES
+    // =========================================================================
+    /**
+     * Extract a balanced {...} block starting at or after startIndex.
+     * Returns { content, start, end } or null.
+     */
+    function extractNextBraced(text, startIndex) {
+      let i = startIndex;
+      while (i < text.length && /\s/.test(text[i])) i++;
+      if (i >= text.length || text[i] !== '{') return null;
+      let depth = 0;
+      const openIdx = i;
+      for (; i < text.length; i++) {
+        if (text[i] === '\\' && i + 1 < text.length) {
+          i++; // skip escaped char like \{ or \}
+          continue;
+        }
+        if (text[i] === '{') depth++;
+        else if (text[i] === '}') {
+          depth--;
+          if (depth === 0) {
+            return {
+              content: text.slice(openIdx + 1, i),
+              start: openIdx,
+              end: i + 1,
+            };
+          }
+        }
+      }
+      return null;
+    }
+
+    /**
+     * Extract N consecutive braced arguments after a command (skipping optional [...] if present).
+     */
+    function extractBracedArgs(text, cmdEndIndex, count = 4) {
+      let idx = cmdEndIndex;
+      while (idx < text.length && /\s/.test(text[idx])) idx++;
+      // Skip optional [ ... ]
+      if (text[idx] === '[') {
+        let bDepth = 0;
+        for (; idx < text.length; idx++) {
+          if (text[idx] === '[') bDepth++;
+          else if (text[idx] === ']') {
+            bDepth--;
+            if (bDepth === 0) {
+              idx++;
+              break;
+            }
+          }
+        }
+      }
+      const args = [];
+      for (let k = 0; k < count; k++) {
+        const res = extractNextBraced(text, idx);
+        if (!res) break;
+        args.push(res);
+        idx = res.end;
+      }
+      return args;
+    }
+
+    // =========================================================================
+    // 4. MAIN.TEX TEMPLATE AUTO-PARSER & GENERATOR
+    // =========================================================================
+    function parseMainTemplate(source) {
+      const cfg = {
+        commands: {},
+        booleans: {},
+        colors: {},
+        batchList: 'data/DE1',
+      };
+
+      // Parse \newcommand{\key}{value} with brace awareness
+      CMD_KEYS.forEach((key) => {
+        const re = new RegExp(`\\\\newcommand\\{\\\\${key}\\}`);
+        const match = re.exec(source);
+        if (match) {
+          const braced = extractNextBraced(source, match.index + match[0].length);
+          if (braced) cfg.commands[key] = braced.content;
+        }
+      });
+
+      // Parse booleans \newif\ifKey \Keytrue|false
+      BOOL_KEYS.forEach((key) => {
+        const re = new RegExp(`\\\\${key}(true|false)`);
+        const match = re.exec(source);
+        cfg.booleans[key] = match ? match[1] === 'true' : true;
+      });
+
+      // Parse colors \definecolor{name}{RGB}{r,g,b}
+      COLOR_KEYS.forEach(({ key }) => {
+        const re = new RegExp(`\\\\definecolor\\{${key}\\}\\{RGB\\}\\{(\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*\\d+\\s*)\\}`);
+        const match = re.exec(source);
+        if (match) {
+          const [r, g, b] = match[1].split(',').map((s) => parseInt(s.trim(), 10));
+          cfg.colors[key] = rgbToHex(r, g, b);
+        } else {
+          cfg.colors[key] = '#0f5852';
+        }
+      });
+
+      // Parse \BienDichHangLoat{...}
+      const batchMatch = /\\BienDichHangLoat/.exec(source);
+      if (batchMatch) {
+        const braced = extractNextBraced(source, batchMatch.index + batchMatch[0].length);
+        if (braced) {
+          cfg.batchList = braced.content
+            .split(/[,\n]/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .join('\n');
+        }
+      }
+
+      return cfg;
+    }
+
+    function generateMainTex(templateSource, cfg) {
+      let out = templateSource;
+
+      // Replace \newcommand{\key}{...} using brace-aware replacement
+      CMD_KEYS.forEach((key) => {
+        if (cfg.commands[key] === undefined) return;
+        const re = new RegExp(`\\\\newcommand\\{\\\\${key}\\}`);
+        const match = re.exec(out);
+        if (match) {
+          const braced = extractNextBraced(out, match.index + match[0].length);
+          if (braced) {
+            out = out.slice(0, braced.start) + `{${cfg.commands[key]}}` + out.slice(braced.end);
+          }
+        }
+      });
+
+      // Replace booleans
+      BOOL_KEYS.forEach((key) => {
+        const val = cfg.booleans[key] ? 'true' : 'false';
+        const re = new RegExp(`(\\\\newif\\\\if${key}\\s+)\\\\${key}(?:true|false)`);
+        if (re.test(out)) {
+          out = out.replace(re, `$1\\${key}${val}`);
+        }
+      });
+
+      // Replace RGB colors
+      COLOR_KEYS.forEach(({ key }) => {
+        if (!cfg.colors[key]) return;
+        const rgb = hexToRgbTuple(cfg.colors[key]);
+        const re = new RegExp(`(\\\\definecolor\\{${key}\\}\\{RGB\\}\\{)[^}]+(\\})`);
+        out = out.replace(re, `$1${rgb}$2`);
+      });
+
+      // Replace \BienDichHangLoat{...}
+      const batchMatch = /\\BienDichHangLoat/.exec(out);
+      if (batchMatch) {
+        const braced = extractNextBraced(out, batchMatch.index + batchMatch[0].length);
+        if (braced) {
+          const items = (cfg.batchList || 'data/DE1')
+            .split(/\r?\n/)
+            .map((s) => s.trim().replace(/,+$/, ''))
+            .filter(Boolean);
+          const formatted = items.length
+            ? `\n\t\t${items.join(',\n\t\t')}\n\t`
+            : `\n\t\tdata/DE1\n\t`;
+          out = out.slice(0, braced.start) + `{${formatted}}` + out.slice(braced.end);
+        }
+      }
+
+      return out;
+    }
+
+    // =========================================================================
+    // 5. EXAM NORMALIZER ENGINE
+    // =========================================================================
+    function normalizeExamContent(raw, rules) {
+      let text = raw || '';
+      const stats = {
+        fixes: 0,
+        mc: 0,
+        tf: 0,
+        sa: 0,
+        tl: 0,
+      };
+
+      // Normalize line endings
+      text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+      // Rule 5: Clean Unicode & pdflatex-breaking characters first
+      if (rules.cleanUnicode) {
+        const replacements = [
+          [/\uFEFF/g, ''],
+          [/[\u200B-\u200D\u2060]/g, ''],
+          [/\u00A0/g, ' '],
+          [/−/g, '-'],
+          [/–/g, '--'],
+          [/—/g, '---'],
+          [/≤/g, '\\le '],
+          [/≥/g, '\\ge '],
+          [/≠/g, '\\ne '],
+          [/×/g, '\\times '],
+          [/±/g, '\\pm '],
+          [/∞/g, '\\infty '],
+          [/“/g, '``'],
+          [/”/g, "''"],
+        ];
+        replacements.forEach(([re, rep]) => {
+          const matches = text.match(re);
+          if (matches) {
+            stats.fixes += matches.length;
+            text = text.replace(re, rep);
+          }
+        });
+      }
+
+      // Rule 1: Strip Preamble & Wrapper
+      if (rules.stripWrapper) {
+        const beginDocIdx = text.indexOf('\\begin{document}');
+        if (beginDocIdx !== -1) {
+          text = text.slice(beginDocIdx + '\\begin{document}'.length);
+          stats.fixes++;
+        }
+        const endDocIdx = text.lastIndexOf('\\end{document}');
+        if (endDocIdx !== -1) {
+          text = text.slice(0, endDocIdx);
+          stats.fixes++;
+        }
+        const wrapperRegexes = [
+          /^[ \t]*\\Opensolutionfile[^\n]*\n?/gm,
+          /^[ \t]*\\Closesolutionfile[^\n]*\n?/gm,
+          /^[ \t]*\\inputansbox[^\n]*\n?/gm,
+          /^[ \t]*\\hetde\b[^\n]*\n?/gm,
+          /^[ \t]*\\bangdapan\b[^\n]*\n?/gm,
+        ];
+        wrapperRegexes.forEach((re) => {
+          const m = text.match(re);
+          if (m) {
+            stats.fixes += m.length;
+            text = text.replace(re, '');
+          }
+        });
+      }
+
+      // Rule 3b: Convert bt / cau environments to ex
+      if (rules.convertBtToEx) {
+        const envRe = /\\(begin|end)\{(bt|cau)\}/g;
+        const m = text.match(envRe);
+        if (m) {
+          stats.fixes += m.length;
+          text = text.replace(envRe, '\\$1{ex}');
+        }
+      }
+
+      // Rule 3: Normalize ex_test commands
+      if (rules.normalizeExTest) {
+        const cmdReps = [
+          [/\\choice\s*\[\s*[^\]]*\s*\]/g, '\\choice'],
+          [/\\choicex\b/g, '\\choice'],
+          [/\\choice!/g, '\\choice'],
+          [/\\choiceTF\s*\[\s*[^\]]*\s*\]/g, '\\choiceTF'],
+          [/\\choiceTFt\b/g, '\\choiceTF'],
+          [/\\choiceTFx\b/g, '\\choiceTF'],
+          [/\\shortans\s*\[\s*[^\]]*\s*\]/g, '\\shortans'],
+          [/\\shortansx\b/g, '\\shortans'],
+          [/\\true\b/g, '\\True'],
+        ];
+        cmdReps.forEach(([re, rep]) => {
+          const m = text.match(re);
+          if (m) {
+            stats.fixes += m.length;
+            text = text.replace(re, rep);
+          }
+        });
+      }
+
+      // Rule 4: Normalize \shortans{...} for 4-box macro
+      if (rules.normalizeShortAns) {
+        let searchIdx = 0;
+        let result = '';
+        while (searchIdx < text.length) {
+          const idx = text.indexOf('\\shortans', searchIdx);
+          if (idx === -1) {
+            result += text.slice(searchIdx);
+            break;
+          }
+          // Ensure it's exact command
+          const nextCh = text[idx + 9];
+          if (nextCh && /[a-zA-Z]/.test(nextCh)) {
+            result += text.slice(searchIdx, idx + 9);
+            searchIdx = idx + 9;
+            continue;
+          }
+          result += text.slice(searchIdx, idx + 9);
+          const braced = extractNextBraced(text, idx + 9);
+          if (!braced) {
+            searchIdx = idx + 9;
+            continue;
+          }
+          const orig = braced.content;
+          const cleaned = orig
+            .replace(/\$/g, '')
+            .replace(/\{,\}/g, ',')
+            .replace(/\s+/g, '')
+            .trim();
+          if (cleaned !== orig) stats.fixes++;
+          result += `{${cleaned}}`;
+          searchIdx = braced.end;
+        }
+        text = result;
+      }
+
+      // Rule 2: Normalize part headings
+      if (rules.normalizeParts) {
+        const partLines = [
+          [/^[ \t]*(?:\\(?:section|subsection|textbf|centerline|noindent)\*?\{)?\s*PHẦN\s+IV\b[^\n]*$/gim, '\\phanIV'],
+          [/^[ \t]*(?:\\(?:section|subsection|textbf|centerline|noindent)\*?\{)?\s*PHẦN\s+III\b[^\n]*$/gim, '\\phanIII'],
+          [/^[ \t]*(?:\\(?:section|subsection|textbf|centerline|noindent)\*?\{)?\s*PHẦN\s+II\b[^\n]*$/gim, '\\phanII'],
+          [/^[ \t]*(?:\\(?:section|subsection|textbf|centerline|noindent)\*?\{)?\s*PHẦN\s+I\b[^\n]*$/gim, '\\phanI'],
+        ];
+        partLines.forEach(([re, rep]) => {
+          const m = text.match(re);
+          if (m) {
+            stats.fixes += m.length;
+            text = text.replace(re, rep);
+          }
+        });
+      }
+
+      // Extract all \begin{ex}...\end{ex} blocks to count & optionally auto-group
+      const exBlocks = [];
+      const exRegex = /\\begin\{ex\}[\s\S]*?\\end\{ex\}/g;
+      let match;
+      while ((match = exRegex.exec(text)) !== null) {
+        const block = match[0];
+        let type = 'TL';
+        if (/\\choiceTF\b/.test(block)) {
+          type = 'TF';
+          stats.tf++;
+        } else if (/\\choice\b/.test(block)) {
+          type = 'MC';
+          stats.mc++;
+        } else if (/\\shortans\b/.test(block)) {
+          type = 'SA';
+          stats.sa++;
+        } else {
+          stats.tl++;
+        }
+        exBlocks.push({ type, block });
+      }
+
+      // Rule 2b: Auto-classify & group into \phanI .. \phanIV
+      if (rules.autoGroupParts && exBlocks.length > 0) {
+        const groups = { MC: [], TF: [], SA: [], TL: [] };
+        exBlocks.forEach((item) => groups[item.type].push(item.block.trim()));
+        const sections = [];
+        if (groups.MC.length) sections.push('\\phanI\n' + groups.MC.join('\n\n'));
+        if (groups.TF.length) sections.push('\\phanII\n' + groups.TF.join('\n\n'));
+        if (groups.SA.length) sections.push('\\phanIII\n' + groups.SA.join('\n\n'));
+        if (groups.TL.length) sections.push('\\phanIV\n' + groups.TL.join('\n\n'));
+        text = sections.join('\n\n');
+      }
+
+      // Rule 6: Clean whitespace & indentation
+      if (rules.formatIndent) {
+        text = text
+          .replace(/[ \t]+$/gm, '')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+      }
+
+      return { normalized: text, stats };
+    }
+
+    // =========================================================================
+    // 6. LATEX LINTER & ANSWER KEY EXTRACTOR
+    // =========================================================================
+    function lintAndExtractAnswers(tex) {
+      const issues = [];
+      const answers = { MC: [], TF: [], SA: [] };
+      const deps = new Set();
+
+      // Detect dependencies
+      if (/\\begin\{tikzpicture\}/.test(tex)) deps.add('TikZ (tikzpicture)');
+      if (/\\tkzTabInit/.test(tex)) deps.add('tkz-tab (Bảng biến thiên)');
+      if (/\\makecell/.test(tex)) deps.add('makecell');
+      if (/\\begin\{tabular\}/.test(tex)) deps.add('tabular');
+      if (/\\immini/.test(tex)) deps.add('immini (ex_test)');
+      if (/\\begin\{itemchoice\}/.test(tex)) deps.add('itemchoice (ex_test)');
+
+      // Check global brace balance
+      let braceDepth = 0;
+      for (let i = 0; i < tex.length; i++) {
+        if (tex[i] === '\\' && i + 1 < tex.length) {
+          i++;
+          continue;
+        }
+        if (tex[i] === '{') braceDepth++;
+        else if (tex[i] === '}') braceDepth--;
+      }
+      if (braceDepth !== 0) {
+        issues.push({
+          level: 'error',
+          title: 'Mất cân bằng dấu ngoặc nhọn { }',
+          detail: braceDepth > 0
+            ? `Thiếu ${braceDepth} dấu đóng ngoặc '}' trong toàn file.`
+            : `Thừa ${Math.abs(braceDepth)} dấu đóng ngoặc '}' trong toàn file.`,
+        });
+      }
+
+      // Check \begin{...} / \end{...} balance
+      const envStack = [];
+      const envTokenRe = /\\(begin|end)\{([^}]+)\}/g;
+      let em;
+      while ((em = envTokenRe.exec(tex)) !== null) {
+        if (em[1] === 'begin') {
+          envStack.push(em[2]);
+        } else {
+          const top = envStack.pop();
+          if (top !== em[2]) {
+            issues.push({
+              level: 'error',
+              title: `Môi trường không khớp: \\end{${em[2]}}`,
+              detail: top
+                ? `Đang mở \\begin{${top}} nhưng lại đóng bằng \\end{${em[2]}}.`
+                : `Có \\end{${em[2]}} nhưng không có \\begin{${em[2]}} tương ứng.`,
+            });
+          }
+        }
+      }
+      if (envStack.length > 0) {
+        issues.push({
+          level: 'error',
+          title: 'Có môi trường chưa đóng',
+          detail: `Chưa đóng: ${envStack.map((e) => `\\begin{${e}}`).join(', ')}`,
+        });
+      }
+
+      // Check stray Unicode math chars
+      const badUnicode = tex.match(/[−≤≥≠×±∞]/g);
+      if (badUnicode) {
+        issues.push({
+          level: 'warning',
+          title: 'Phát hiện ký tự Unicode toán học dễ lỗi pdfLaTeX',
+          detail: `Tìm thấy ${badUnicode.length} ký tự (${[...new Set(badUnicode)].join(' ')}). Hãy bật quy tắc 5 và chuẩn hóa lại.`,
+        });
+      }
+
+      // Scan each \begin{ex}...\end{ex}
+      const exRe = /\\begin\{ex\}[\s\S]*?\\end\{ex\}/g;
+      let m;
+      let mcIdx = 0, tfIdx = 0, saIdx = 0;
+
+      while ((m = exRe.exec(tex)) !== null) {
+        const block = m[0];
+
+        // 1. Check \choiceTF
+        const tfMatch = /\\choiceTF\b/.exec(block);
+        if (tfMatch) {
+          tfIdx++;
+          const args = extractBracedArgs(block, tfMatch.index + tfMatch[0].length, 4);
+          if (args.length < 4) {
+            issues.push({
+              level: 'error',
+              title: `Phần II — Câu ${tfIdx}: Thiếu phát biểu`,
+              detail: `Chỉ tìm thấy ${args.length}/4 phát biểu a, b, c, d trong \\choiceTF.`,
+            });
+          } else {
+            const key = args.map((a) => (/\\True\b/.test(a.content) ? 'T' : 'F'));
+            answers.TF.push({ num: tfIdx, key });
+          }
+          continue;
+        }
+
+        // 2. Check \choice
+        const mcMatch = /\\choice\b/.exec(block);
+        if (mcMatch) {
+          mcIdx++;
+          const args = extractBracedArgs(block, mcMatch.index + mcMatch[0].length, 4);
+          if (args.length < 4) {
+            issues.push({
+              level: 'error',
+              title: `Phần I — Câu ${mcIdx}: Thiếu phương án`,
+              detail: `Chỉ tìm thấy ${args.length}/4 phương án A, B, C, D trong \\choice.`,
+            });
+          } else {
+            const letters = ['A', 'B', 'C', 'D'];
+            const trues = [];
+            args.forEach((a, idx) => {
+              if (/\\True\b/.test(a.content)) trues.push(letters[idx]);
+            });
+            if (trues.length === 0) {
+              issues.push({
+                level: 'error',
+                title: `Phần I — Câu ${mcIdx}: Chưa đánh dấu \\True`,
+                detail: 'Không tìm thấy phương án đúng (\\True) trong câu này.',
+              });
+              answers.MC.push({ num: mcIdx, ans: '?' });
+            } else if (trues.length > 1) {
+              issues.push({
+                level: 'warning',
+                title: `Phần I — Câu ${mcIdx}: Có nhiều hơn 1 \\True`,
+                detail: `Đang có ${trues.length} phương án \\True (${trues.join(', ')}).`,
+              });
+              answers.MC.push({ num: mcIdx, ans: trues[0] });
+            } else {
+              answers.MC.push({ num: mcIdx, ans: trues[0] });
+            }
+          }
+          continue;
+        }
+
+        // 3. Check \shortans
+        const saMatch = /\\shortans\b/.exec(block);
+        if (saMatch) {
+          saIdx++;
+          const args = extractBracedArgs(block, saMatch.index + saMatch[0].length, 1);
+          const val = args[0] ? args[0].content.trim() : '';
+          if (!val) {
+            issues.push({
+              level: 'error',
+              title: `Phần III — Câu ${saIdx}: Đáp án trống`,
+              detail: 'Lệnh \\shortans{} đang để trống.',
+            });
+          } else {
+            const cleanChars = val.replace(/\$/g, '').replace(/\{,\}/g, ',');
+            if (cleanChars.length > 4) {
+              issues.push({
+                level: 'warning',
+                title: `Phần III — Câu ${saIdx}: Đáp án dài hơn 4 ký tự (${cleanChars})`,
+                detail: 'Khung đáp án trong main.tex chỉ có 4 ô kết quả. Ký tự thứ 5 trở đi sẽ không hiển thị.',
+              });
+            }
+          }
+          answers.SA.push({ num: saIdx, val: val.replace(/\$/g, '').replace(/\{,\}/g, ',') });
+        }
+      }
+
+      return { issues, answers, deps: [...deps] };
+    }
+
+    // =========================================================================
+    // 7. APPLICATION STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'primath_latex_studio_v1';
+
+    let state = {
+      templates: [
+        {
+          id: 'default-emerald',
+          name: 'Mẫu chuẩn Emerald Teal & Copper (GV: Đỗ Văn Dự)',
+          isDefault: true,
+          source: DEFAULT_MAIN_TEX,
+        },
+      ],
+      activeTemplateId: 'default-emerald',
+      config: parseMainTemplate(DEFAULT_MAIN_TEX),
+      exams: [
+        {
+          id: 'exam-1',
+          name: 'DE1',
+          customCode: '',
+          raw: SAMPLE_DE1_CLEAN,
+          normalized: SAMPLE_DE1_CLEAN,
+          stats: { fixes: 0, mc: 3, tf: 2, sa: 3, tl: 0 },
+        },
+      ],
+      activeExamId: 'exam-1',
+      rules: {
+        stripWrapper: true,
+        normalizeParts: true,
+        autoGroupParts: true,
+        normalizeExTest: true,
+        convertBtToEx: true,
+        normalizeShortAns: true,
+        cleanUnicode: true,
+        formatIndent: true,
+      },
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+        const parsed = JSON.parse(saved);
+        if (parsed.templates && Array.isArray(parsed.templates) && parsed.templates.length > 0) {
+          state.templates = parsed.templates;
+        }
+        if (parsed.activeTemplateId && state.templates.some((t) => t.id === parsed.activeTemplateId)) {
+          state.activeTemplateId = parsed.activeTemplateId;
+        }
+        if (parsed.config) state.config = parsed.config;
+        if (parsed.exams && Array.isArray(parsed.exams) && parsed.exams.length > 0) {
+          state.exams = parsed.exams;
+        }
+        if (parsed.activeExamId && state.exams.some((e) => e.id === parsed.activeExamId)) {
+          state.activeExamId = parsed.activeExamId;
+        }
+        if (parsed.rules) state.rules = { ...state.rules, ...parsed.rules };
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    function getActiveTemplate() {
+      return state.templates.find((t) => t.id === state.activeTemplateId) || state.templates[0];
+    }
+
+    function getActiveExam() {
+      return state.exams.find((e) => e.id === state.activeExamId) || state.exams[0];
+    }
+
+    // =========================================================================
+    // 8. RENDER FUNCTIONS
+    // =========================================================================
+    function renderTemplateSelect() {
+      const sel = document.getElementById('selectTemplate');
+      sel.innerHTML = state.templates
+        .map((t) => `<option value="${t.id}" ${t.id === state.activeTemplateId ? 'selected' : ''}>${escapeHtml(t.name)}</option>`)
+        .join('');
+      const active = getActiveTemplate();
+      document.getElementById('btnDeleteTemplate').disabled = !!active.isDefault;
+      document.getElementById('btnDeleteTemplate').classList.toggle('opacity-40', !!active.isDefault);
+    }
+
+    function renderConfigForm() {
+      // Text inputs
+      document.querySelectorAll('.cfg-input').forEach((inp) => {
+        const key = inp.dataset.cfg;
+        inp.value = state.config.commands[key] ?? '';
+      });
+
+      // Mode radios
+      const mode = String(state.config.commands.CheDoXuat || '2');
+      document.querySelectorAll('input[name="CheDoXuat"]').forEach((r) => {
+        r.checked = r.value === mode;
+        const card = r.closest('.mode-card');
+        if (r.checked) {
+          card.classList.add('border-emeraldMain', 'bg-barBg');
+          card.classList.remove('border-[#dcebe8]', 'bg-surface');
+        } else {
+          card.classList.remove('border-emeraldMain', 'bg-barBg');
+          card.classList.add('border-[#dcebe8]', 'bg-surface');
+        }
+      });
+
+      // Booleans
+      document.querySelectorAll('.cfg-bool').forEach((chk) => {
+        const key = chk.dataset.bool;
+        chk.checked = !!state.config.booleans[key];
+      });
+
+      // Color pickers
+      const colorGrid = document.getElementById('colorGrid');
+      colorGrid.innerHTML = COLOR_KEYS.map(({ key, label }) => {
+        const hex = state.config.colors[key] || '#0f5852';
+        return `
+          <label class="flex flex-col gap-1 p-2 rounded-xl bg-surface border border-[#dcebe8] cursor-pointer hover:border-emeraldMain transition">
+            <div class="flex items-center gap-2">
+              <input type="color" data-color="${key}" value="${hex}" class="cfg-color w-6 h-6 rounded border-0 cursor-pointer bg-transparent p-0" />
+              <span class="text-[11px] font-mono text-slate-600 uppercase">${hex}</span>
+            </div>
+            <span class="text-[11px] font-semibold text-emeraldDeep truncate">${label}</span>
+          </label>
+        `;
+      }).join('');
+
+      colorGrid.querySelectorAll('.cfg-color').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const k = e.target.dataset.color;
+          state.config.colors[k] = e.target.value;
+          e.target.nextElementSibling.textContent = e.target.value;
+          updateMainOutputAndPreview();
+          saveState();
+        });
+      });
+
+      // Batch list
+      document.getElementById('textareaBatchList').value = state.config.batchList || 'data/DE1';
+    }
+
+    function updateMainOutputAndPreview() {
+      const tpl = getActiveTemplate();
+      const generated = generateMainTex(tpl.source, state.config);
+      document.getElementById('outputMainCode').value = generated;
+
+      // Update Live Visual Preview
+      const c = state.config.colors;
+      const cmd = state.config.commands;
+      const b = state.config.booleans;
+      const mode = String(cmd.CheDoXuat || '2');
+
+      const mainCol = c.themeMain || '#0f5852';
+      const deepCol = c.themeDeep || '#083430';
+      const midCol = c.themeMid || '#2e8a80';
+      const barCol = c.barBg || '#ecf8f6';
+      const accentCol = c.themeAccent || '#c66c34';
+      const ansCol = c.ansHighlight || '#c63630';
+
+      document.getElementById('pvHeaderLine').style.borderColor = mainCol;
+      document.getElementById('pvRibbonMain').style.backgroundColor = mainCol;
+      document.getElementById('pvRibbonBar').style.color = accentCol;
+      document.getElementById('pvStripeAccent').style.backgroundColor = accentCol;
+      document.getElementById('pvStripeLight').style.backgroundColor = mainCol;
+      document.getElementById('pvStripeLight').style.opacity = '0.35';
+
+      document.getElementById('pvHeaderTrai').textContent = cmd.headerTrai || '';
+      document.getElementById('pvHeaderPhai').textContent = (cmd.headerPhai || '').replace(/\\copyright~?/g, '© ').replace(/--/g, '–');
+      document.getElementById('pvHeaderPhai').style.color = mainCol;
+
+      document.getElementById('pvDonVi').textContent = (cmd.donViChuQuan || '').replace(/\\&/g, '&');
+      document.getElementById('pvDonVi').style.color = mainCol;
+      document.getElementById('pvTruong').textContent = (cmd.tenTruongHoacKy || '').replace(/\\&/g, '&');
+      document.getElementById('pvTruong').style.color = deepCol;
+      document.getElementById('pvGhiChu').textContent = `(${(cmd.ghiChuTrang || '').replace(/\\layTongTrangDe\\?/g, '6')})`;
+      document.getElementById('pvGhiChu').style.color = midCol;
+
+      document.getElementById('pvKyThi').textContent = cmd.kyThi || '';
+      document.getElementById('pvKyThi').style.color = mainCol;
+      document.getElementById('pvTenDe').textContent = cmd.tenDeThi || '';
+      document.getElementById('pvTenDe').style.color = deepCol;
+      document.getElementById('pvMonThi').textContent = cmd.monThi || '';
+      document.getElementById('pvMonThi').style.color = mainCol;
+      document.getElementById('pvThoiLuong').textContent = cmd.thoiLuong || '';
+
+      document.getElementById('pvKhungThiSinh').style.display = b.hienKhungThiSinh ? 'flex' : 'none';
+      document.getElementById('pvMaDeBox').style.borderColor = mainCol;
+      document.getElementById('pvMaDe').textContent = cmd.maDeBatDau || '1001';
+      document.getElementById('pvMaDe').style.color = mainCol;
+
+      document.getElementById('pvWatermark').style.display = b.hienWatermark ? 'flex' : 'none';
+      document.getElementById('pvWatermarkText').textContent = cmd.watermarkChu || 'TIKZ';
+      document.getElementById('pvWatermarkText').style.color = mainCol;
+      document.querySelector('.pv-wm-diamond').style.borderColor = mainCol;
+      document.querySelector('.pv-wm-square').style.borderColor = accentCol;
+
+      document.getElementById('pvPhanIBar').style.backgroundColor = barCol;
+      document.getElementById('pvPhanIBar').style.borderColor = mainCol;
+      document.getElementById('pvPhanIAccent').style.backgroundColor = accentCol;
+      document.getElementById('pvPhanIBadge').style.backgroundColor = mainCol;
+      document.getElementById('pvPhanIBadge').style.borderColor = accentCol;
+      document.getElementById('pvPhanICount').style.color = mainCol;
+      document.getElementById('pvCauLabel').style.color = mainCol;
+
+      document.querySelectorAll('.pv-deep').forEach((el) => (el.style.color = deepCol));
+      document.querySelectorAll('.pv-opt-box').forEach((el) => {
+        el.style.backgroundColor = barCol;
+        el.style.borderColor = mainCol;
+        el.style.color = mainCol;
+      });
+
+      const optTrue = document.getElementById('pvOptTrue');
+      if (mode === '3') {
+        optTrue.style.backgroundColor = ansCol;
+        optTrue.style.borderColor = ansCol;
+        optTrue.style.color = '#ffffff';
+      } else {
+        optTrue.style.backgroundColor = barCol;
+        optTrue.style.borderColor = mainCol;
+        optTrue.style.color = mainCol;
+      }
+
+      const modeLabels = {
+        '1': 'Chế độ 1: Chỉ đề thi',
+        '2': 'Chế độ 2: Đề + Bảng ĐA',
+        '3': 'Chế độ 3: Đề + ĐA trực tiếp + Lời giải',
+      };
+      document.getElementById('previewModeBadge').textContent = modeLabels[mode] || modeLabels['2'];
+    }
+
+    function renderExamList() {
+      document.getElementById('badgeExamCount').textContent = state.exams.length;
+      const container = document.getElementById('examListContainer');
+      container.innerHTML = state.exams.map((ex, idx) => {
+        const isActive = ex.id === state.activeExamId;
+        const totalQ = (ex.stats?.mc || 0) + (ex.stats?.tf || 0) + (ex.stats?.sa || 0) + (ex.stats?.tl || 0);
+        return `
+          <div data-exam-id="${ex.id}" class="exam-item flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer transition ${isActive ? 'bg-barBg border-emeraldMain shadow-xs' : 'bg-surface border-[#dcebe8] hover:border-emeraldMain/50'}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono text-xs font-bold text-emeraldDeep truncate">data/${escapeHtml(ex.name)}.tex</span>
+                ${ex.customCode ? `<span class="px-1.5 py-0.5 rounded bg-white text-[10px] font-mono font-bold text-copper border border-copper/30">${escapeHtml(ex.customCode)}</span>` : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${totalQ} câu hỏi</div>
+            </div>
+            ${state.exams.length > 1 ? `
+              <button data-del-exam="${ex.id}" class="btn-del-exam p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer" title="Xóa đề này">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.exam-item').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('.btn-del-exam')) return;
+          state.activeExamId = el.dataset.examId;
+          renderExamList();
+          renderActiveExamEditor();
+          renderLintTab();
+          saveState();
+        });
+      });
+
+      container.querySelectorAll('.btn-del-exam').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.delExam;
+          state.exams = state.exams.filter((x) => x.id !== id);
+          if (state.activeExamId === id) state.activeExamId = state.exams[0].id;
+          syncBatchFromExams(false);
+          renderExamList();
+          renderActiveExamEditor();
+          renderLintTab();
+          renderExportTree();
+          saveState();
+          showToast('Đã xóa file đề.', 'info');
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    function renderActiveExamEditor() {
+      const ex = getActiveExam();
+      if (!ex) return;
+      document.getElementById('inputActiveExamName').value = ex.name;
+      document.getElementById('inputActiveExamCode').value = ex.customCode || '';
+      document.getElementById('textareaExamRaw').value = ex.raw || '';
+      document.getElementById('textareaExamNorm').value = ex.normalized || '';
+      document.getElementById('rawLineCount').textContent = `${(ex.raw || '').split('\n').length} dòng`;
+      document.getElementById('normLineCount').textContent = `${(ex.normalized || '').split('\n').length} dòng`;
+
+      const s = ex.stats || { fixes: 0, mc: 0, tf: 0, sa: 0, tl: 0 };
+      document.getElementById('examStatsBar').innerHTML = `
+        <span class="px-2.5 py-1 rounded-lg bg-barBg text-emeraldMain font-bold">Phần I (MC): ${s.mc}</span>
+        <span class="px-2.5 py-1 rounded-lg bg-barBg text-emeraldMain font-bold">Phần II (TF): ${s.tf}</span>
+        <span class="px-2.5 py-1 rounded-lg bg-barBg text-emeraldMain font-bold">Phần III (SA): ${s.sa}</span>
+        ${s.tl ? `<span class="px-2.5 py-1 rounded-lg bg-barBg text-emeraldMain font-bold">Phần IV (TL): ${s.tl}</span>` : ''}
+        <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold ml-auto">Đã tự động sửa: ${s.fixes} mục</span>
+      `;
+    }
+
+    function renderLintTab() {
+      const sel = document.getElementById('selectLintExam');
+      sel.innerHTML = state.exams
+        .map((ex) => `<option value="${ex.id}" ${ex.id === state.activeExamId ? 'selected' : ''}>data/${escapeHtml(ex.name)}.tex</option>`)
+        .join('');
+
+      const ex = getActiveExam();
+      const content = ex.normalized || ex.raw || '';
+      const { issues, answers, deps } = lintAndExtractAnswers(content);
+
+      const errCount = issues.filter((i) => i.level === 'error').length;
+      const warnCount = issues.filter((i) => i.level === 'warning').length;
+
+      // Update nav badge
+      const navBadge = document.getElementById('badgeLintStatus');
+      if (errCount > 0) {
+        navBadge.textContent = `${errCount} lỗi`;
+        navBadge.className = 'px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-red-100 text-red-700';
+      } else if (warnCount > 0) {
+        navBadge.textContent = `${warnCount} cảnh báo`;
+        navBadge.className = 'px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800';
+      } else {
+        navBadge.textContent = 'Chuẩn OK';
+        navBadge.className = 'px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800';
+      }
+
+      document.getElementById('lintSummaryBadges').innerHTML = `
+        <span class="px-3 py-1 rounded-full font-bold ${errCount ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800'}">Lỗi nghiêm trọng: ${errCount}</span>
+        <span class="px-3 py-1 rounded-full font-bold ${warnCount ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">Cảnh báo: ${warnCount}</span>
+      `;
+
+      // Issues list
+      const listEl = document.getElementById('lintIssuesList');
+      if (issues.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start gap-3">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+            <div>
+              <div class="text-sm font-bold">Không phát hiện lỗi biên dịch!</div>
+              <div class="text-xs text-emerald-700 mt-0.5">Cấu trúc ngoặc, môi trường, phương án và đáp án ngắn đều tương thích tốt với <code class="font-mono">main.tex</code>.</div>
+            </div>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = issues.map((it) => `
+          <div class="p-3 rounded-xl border ${it.level === 'error' ? 'bg-red-50 border-red-200 text-red-900' : 'bg-amber-50 border-amber-200 text-amber-900'}">
+            <div class="text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="${it.level === 'error' ? 'x-circle' : 'alert-triangle'}" class="w-4 h-4 shrink-0"></i>
+              <span>${escapeHtml(it.title)}</span>
+            </div>
+            <div class="text-xs opacity-90 mt-1 pl-5">${escapeHtml(it.detail)}</div>
+          </div>
+        `).join('');
+      }
+
+      // Dependencies
+      const depsEl = document.getElementById('lintDepsList');
+      depsEl.innerHTML = deps.length
+        ? deps.map((d) => `<span class="px-2.5 py-1 rounded-lg bg-barBg text-emeraldMain font-semibold border border-[#c8e4df]">${escapeHtml(d)}</span>`).join('')
+        : '<span class="text-slate-500">Chỉ dùng lệnh LaTeX cơ bản &amp; ex_test.</span>';
+
+      // Answer Key Preview
+      const maDe = ex.customCode || state.config.commands.maDeBatDau || '1001';
+      document.getElementById('ansPreviewTitle').textContent = `${state.config.commands.tenDeThi || 'ĐỀ THI'} — Mã đề ${maDe}`;
+
+      const ansContainer = document.getElementById('answerKeyPreviewContainer');
+      let html = '';
+
+      if (answers.MC.length > 0) {
+        html += `
+          <div>
+            <div class="relative rounded-md bg-barBg px-3 py-1.5 flex items-center gap-2 mb-3 overflow-hidden">
+              <div class="absolute left-0 top-0 bottom-0 w-1 bg-copper"></div>
+              <span class="px-2 py-0.5 rounded bg-emeraldMain text-white text-[11px] font-bold ml-1">PHẦN I</span>
+              <span class="text-xs font-bold text-emeraldDeep">Câu hỏi trắc nghiệm nhiều phương án lựa chọn</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+              ${answers.MC.map((item) => `
+                <div class="relative rounded-md border border-[#b0d6d0] bg-white px-2.5 py-1.5 flex items-center justify-between overflow-hidden">
+                  <div class="absolute left-0 top-0 bottom-0 w-1 bg-copper"></div>
+                  <span class="text-xs font-bold text-emeraldDeep pl-1">Câu ${item.num}</span>
+                  <span class="w-5 h-5 rounded bg-emeraldMain text-white text-[11px] font-bold inline-flex items-center justify-center">${escapeHtml(item.ans)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (answers.TF.length > 0) {
+        html += `
+          <div>
+            <div class="relative rounded-md bg-barBg px-3 py-1.5 flex items-center gap-2 mb-3 overflow-hidden">
+              <div class="absolute left-0 top-0 bottom-0 w-1 bg-copper"></div>
+              <span class="px-2 py-0.5 rounded bg-emeraldMain text-white text-[11px] font-bold ml-1">PHẦN II</span>
+              <span class="text-xs font-bold text-emeraldDeep">Câu hỏi trắc nghiệm đúng sai</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              ${answers.TF.map((item) => {
+                const labels = ['a', 'b', 'c', 'd'];
+                const chips = item.key.map((k, idx) => `
+                  <span class="inline-flex items-center gap-0.5">
+                    <span class="text-[10px] font-bold text-emeraldMain">${labels[idx]}</span>
+                    <span class="w-4 h-4 rounded text-[10px] font-bold inline-flex items-center justify-center ${k === 'T' ? 'bg-emeraldMain text-white' : 'bg-white text-emeraldDeep border border-emeraldMain/40'}">${k === 'T' ? 'Đ' : 'S'}</span>
+                  </span>
+                `).join('');
+                return `
+                  <div class="relative rounded-md border border-[#b0d6d0] bg-white px-2.5 py-1.5 flex items-center justify-between overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-copper"></div>
+                    <span class="text-xs font-bold text-emeraldDeep pl-1">Câu ${item.num}</span>
+                    <div class="flex items-center gap-1.5">${chips}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (answers.SA.length > 0) {
+        html += `
+          <div>
+            <div class="relative rounded-md bg-barBg px-3 py-1.5 flex items-center gap-2 mb-3 overflow-hidden">
+              <div class="absolute left-0 top-0 bottom-0 w-1 bg-copper"></div>
+              <span class="px-2 py-0.5 rounded bg-emeraldMain text-white text-[11px] font-bold ml-1">PHẦN III</span>
+              <span class="text-xs font-bold text-emeraldDeep">Câu hỏi trắc nghiệm trả lời ngắn</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              ${answers.SA.map((item) => {
+                const chars = [...(item.val || '')];
+                const boxes = [0, 1, 2, 3].map((i) => `
+                  <span class="w-4 h-5 rounded border border-emeraldMain/60 text-[11px] font-bold text-emeraldDeep inline-flex items-center justify-center">${escapeHtml(chars[i] || '')}</span>
+                `).join('');
+                return `
+                  <div class="relative rounded-md border border-[#b0d6d0] bg-white px-2.5 py-1.5 flex items-center justify-between overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-copper"></div>
+                    <span class="text-xs font-bold text-emeraldDeep pl-1">Câu ${item.num}</span>
+                    <div class="flex items-center gap-0.5">${boxes}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (!html) {
+        html = '<div class="text-xs text-slate-500 text-center py-6">Chưa tìm thấy câu hỏi trắc nghiệm nào trong đề này.</div>';
+      }
+      ansContainer.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    function renderExportTree() {
+      const container = document.getElementById('exportTreeExams');
+      container.innerHTML = state.exams
+        .map((ex, i) => `<div>${i === state.exams.length - 1 ? '└──' : '├──'} ${escapeHtml(ex.name)}.tex</div>`)
+        .join('');
+    }
+
+    function syncBatchFromExams(notify = true) {
+      const lines = state.exams.map((ex) => (ex.customCode ? `${ex.customCode}:data/${ex.name}` : `data/${ex.name}`));
+      state.config.batchList = lines.join('\n');
+      document.getElementById('textareaBatchList').value = state.config.batchList;
+      updateMainOutputAndPreview();
+      saveState();
+      if (notify) showToast('Đã đồng bộ danh sách đề vào \\BienDichHangLoat!', 'success');
+    }
+
+    // =========================================================================
+    // 9. ZIP PROJECT EXPORTER
+    // =========================================================================
+    async function exportProjectZip() {
+      if (typeof JSZip === 'undefined') {
+        showToast('Chưa tải được thư viện JSZip.', 'error');
+        return;
+      }
+      const zip = new JSZip();
+      const root = zip.folder('DuAnDeThi');
+      const dataFolder = root.folder('data');
+
+      const mainCode = generateMainTex(getActiveTemplate().source, state.config);
+      root.file('main.tex', mainCode);
+
+      state.exams.forEach((ex) => {
+        const content = ex.normalized || ex.raw || '';
+        dataFolder.file(`${ex.name}.tex`, content);
+      });
+
+      const batScript = `@echo off
+chcp 65001 >nul
+echo ========================================================
+echo   PriMath LaTeX Studio - Bien dich PDF tu dong (2 lan)
+echo ========================================================
+pdflatex -interaction=nonstopmode main.tex
+pdflatex -interaction=nonstopmode main.tex
+if exist main.pdf (
+    echo [OK] Bien dich thanh cong! Dang don file tam...
+    del /q *.aux *.log *.out ans_d*_p*.tex 2>nul
+    start "" main.pdf
+) else (
+    echo [LOI] Khong tao duoc main.pdf. Hay kiem tra file main.log!
+    pause
+)
+`;
+
+      const shScript = `#!/usr/bin/env bash
+set -e
+echo "PriMath LaTeX Studio - Biên dịch PDF tự động (2 lần)..."
+pdflatex -interaction=nonstopmode main.tex
+pdflatex -interaction=nonstopmode main.tex
+rm -f *.aux *.log *.out ans_d*_p*.tex
+echo "Hoàn tất! Đã xuất file main.pdf"
+`;
+
+      const readme = `HƯỚNG DẪN BIÊN DỊCH DỰ ÁN ĐỀ THI PDF (PriMath LaTeX Studio)
+=============================================================
+1. Trên Windows (MiKTeX / TeX Live):
+   - Nhấp đúp file bien_dich_pdf.bat để chạy pdflatex 2 lần liên tiếp và tự mở main.pdf.
+   - Đảm bảo đã có gói ex_test.sty (hoặc copy ex_test.sty vào thư mục này).
+
+2. Trên macOS / Linux:
+   - Chạy lệnh: bash bien_dich_pdf.sh
+
+3. Trên Overleaf:
+   - Upload trực tiếp file DuAnDeThi.zip -> chọn Compiler: pdfLaTeX -> Recompile.
+`;
+
+      root.file('bien_dich_pdf.bat', batScript);
+      root.file('bien_dich_pdf.sh', shScript);
+      root.file('HUONG_DAN.txt', readme);
+
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'DuAnDeThi_PriMath.zip';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Đã tải xuống gói dự án DuAnDeThi_PriMath.zip!', 'success');
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    function addNewTemplate(name, source) {
+      const id = 'tpl-' + Date.now();
+      state.templates.push({ id, name: name.trim() || 'Mẫu Main mới', isDefault: false, source });
+      state.activeTemplateId = id;
+      state.config = parseMainTemplate(source);
+      renderTemplateSelect();
+      renderConfigForm();
+      updateMainOutputAndPreview();
+      saveState();
+      showToast(`Đã thêm & phân tích mẫu "${name}"!`, 'success');
+    }
+
+    function handleExamFilesUpload(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      let loaded = 0;
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_') || `DE${state.exams.length + 1}`;
+          const raw = ev.target.result || '';
+          const { normalized, stats } = normalizeExamContent(raw, state.rules);
+          const newExam = {
+            id: 'exam-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name: baseName,
+            customCode: '',
+            raw,
+            normalized,
+            stats,
+          };
+          state.exams.push(newExam);
+          state.activeExamId = newExam.id;
+          loaded++;
+          if (loaded === files.length) {
+            syncBatchFromExams(false);
+            renderExamList();
+            renderActiveExamEditor();
+            renderLintTab();
+            renderExportTree();
+            saveState();
+            showToast(`Đã tải lên và chuẩn hóa ${loaded} file đề!`, 'success');
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      });
+    }
+
+    function initEvents() {
+      // Tab switching
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+          document.getElementById(target).classList.remove('hidden');
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            b.classList.remove('tab-btn-active');
+            b.classList.add('tab-btn-inactive');
+          });
+          btn.classList.add('tab-btn-active');
+          btn.classList.remove('tab-btn-inactive');
+          if (target === 'tab-lint') renderLintTab();
+          if (target === 'tab-export') renderExportTree();
+        });
+      });
+
+      // Header downloads
+      const dlMain = () => {
+        downloadTextFile('main.tex', generateMainTex(getActiveTemplate().source, state.config));
+        showToast('Đã tải xuống file main.tex!', 'success');
+      };
+      document.getElementById('btnHeaderDownloadMain').addEventListener('click', dlMain);
+      document.getElementById('btnDownloadMain2').addEventListener('click', dlMain);
+      document.getElementById('btnExportMainOnly').addEventListener('click', dlMain);
+
+      document.getElementById('btnHeaderDownloadZip').addEventListener('click', exportProjectZip);
+      document.getElementById('btnExportZipBig').addEventListener('click', exportProjectZip);
+
+      document.getElementById('btnCopyMain').addEventListener('click', () => {
+        copyTextToClipboard(document.getElementById('outputMainCode').value, 'Đã sao chép mã nguồn main.tex!');
+      });
+
+      // Template selector
+      document.getElementById('selectTemplate').addEventListener('change', (e) => {
+        state.activeTemplateId = e.target.value;
+        state.config = parseMainTemplate(getActiveTemplate().source);
+        renderTemplateSelect();
+        renderConfigForm();
+        updateMainOutputAndPreview();
+        saveState();
+        showToast('Đã chuyển mẫu & tự động phân tích cấu hình!', 'info');
+      });
+
+      // Reset default template
+      document.getElementById('btnResetDefaultTemplate').addEventListener('click', () => {
+        const def = state.templates.find((t) => t.isDefault);
+        if (def) def.source = DEFAULT_MAIN_TEX;
+        state.activeTemplateId = 'default-emerald';
+        state.config = parseMainTemplate(DEFAULT_MAIN_TEX);
+        renderTemplateSelect();
+        renderConfigForm();
+        updateMainOutputAndPreview();
+        saveState();
+        showToast('Đã khôi phục mẫu chuẩn Emerald Teal mặc định!', 'success');
+      });
+
+      // Delete custom template
+      document.getElementById('btnDeleteTemplate').addEventListener('click', () => {
+        const active = getActiveTemplate();
+        if (active.isDefault) return;
+        state.templates = state.templates.filter((t) => t.id !== active.id);
+        state.activeTemplateId = state.templates[0].id;
+        state.config = parseMainTemplate(getActiveTemplate().source);
+        renderTemplateSelect();
+        renderConfigForm();
+        updateMainOutputAndPreview();
+        saveState();
+        showToast('Đã xóa mẫu tùy chỉnh.', 'info');
+      });
+
+      // Rename template modal
+      const modalRename = document.getElementById('modalRenameTemplate');
+      document.getElementById('btnRenameTemplate').addEventListener('click', () => {
+        document.getElementById('inputRenameTemplate').value = getActiveTemplate().name;
+        modalRename.classList.remove('hidden');
+      });
+      document.getElementById('btnCancelRename').addEventListener('click', () => modalRename.classList.add('hidden'));
+      document.getElementById('btnConfirmRename').addEventListener('click', () => {
+        const newName = document.getElementById('inputRenameTemplate').value.trim();
+        if (newName) {
+          getActiveTemplate().name = newName;
+          renderTemplateSelect();
+          saveState();
+          showToast('Đã đổi tên mẫu!', 'success');
+        }
+        modalRename.classList.add('hidden');
+      });
+
+      // Paste new template modal
+      const modalPaste = document.getElementById('modalPasteMain');
+      const closePaste = () => modalPaste.classList.add('hidden');
+      document.getElementById('btnOpenPasteMainModal').addEventListener('click', () => {
+        document.getElementById('inputNewTemplateName').value = '';
+        document.getElementById('textareaNewTemplateCode').value = '';
+        modalPaste.classList.remove('hidden');
+      });
+      document.getElementById('btnClosePasteModal').addEventListener('click', closePaste);
+      document.getElementById('btnCancelPasteModal').addEventListener('click', closePaste);
+      document.getElementById('btnSavePastedTemplate').addEventListener('click', () => {
+        const code = document.getElementById('textareaNewTemplateCode').value.trim();
+        if (!code) {
+          showToast('Vui lòng dán mã nguồn main.tex trước khi lưu.', 'warning');
+          return;
+        }
+        const name = document.getElementById('inputNewTemplateName').value.trim() || `Mẫu Main #${state.templates.length + 1}`;
+        addNewTemplate(name, code);
+        closePaste();
+      });
+
+      // Upload main.tex dropzone
+      const mainDrop = document.getElementById('mainDropzone');
+      const mainInput = document.getElementById('inputMainFile');
+      mainDrop.addEventListener('click', () => mainInput.click());
+      mainDrop.addEventListener('dragover', (e) => { e.preventDefault(); mainDrop.classList.add('dropzone-active'); });
+      mainDrop.addEventListener('dragleave', () => mainDrop.classList.remove('dropzone-active'));
+      mainDrop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        mainDrop.classList.remove('dropzone-active');
+        const file = e.dataTransfer.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (ev) => addNewTemplate(file.name.replace(/\.tex$/i, ''), ev.target.result);
+          reader.readAsText(file, 'UTF-8');
+        }
+      });
+      mainInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (ev) => addNewTemplate(file.name.replace(/\.tex$/i, ''), ev.target.result);
+          reader.readAsText(file, 'UTF-8');
+        }
+        e.target.value = '';
+      });
+
+      // Config form live updates
+      document.querySelectorAll('.cfg-input').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          state.config.commands[e.target.dataset.cfg] = e.target.value;
+          updateMainOutputAndPreview();
+          saveState();
+        });
+      });
+
+      document.querySelectorAll('input[name="CheDoXuat"]').forEach((r) => {
+        r.addEventListener('change', (e) => {
+          state.config.commands.CheDoXuat = e.target.value;
+          renderConfigForm();
+          updateMainOutputAndPreview();
+          saveState();
+        });
+      });
+
+      document.querySelectorAll('.cfg-bool').forEach((chk) => {
+        chk.addEventListener('change', (e) => {
+          state.config.booleans[e.target.dataset.bool] = e.target.checked;
+          updateMainOutputAndPreview();
+          saveState();
+        });
+      });
+
+      document.getElementById('btnResetColors').addEventListener('click', () => {
+        const parsed = parseMainTemplate(getActiveTemplate().source);
+        state.config.colors = parsed.colors;
+        renderConfigForm();
+        updateMainOutputAndPreview();
+        saveState();
+        showToast('Đã khôi phục bảng màu gốc của mẫu!', 'info');
+      });
+
+      document.getElementById('textareaBatchList').addEventListener('input', (e) => {
+        state.config.batchList = e.target.value;
+        updateMainOutputAndPreview();
+        saveState();
+      });
+
+      document.getElementById('btnSyncBatchFromExams').addEventListener('click', () => syncBatchFromExams(true));
+
+      // Tab 2: Exam management
+      const examDrop = document.getElementById('examDropzone');
+      const examInput = document.getElementById('inputExamFiles');
+      examDrop.addEventListener('click', () => examInput.click());
+      examDrop.addEventListener('dragover', (e) => { e.preventDefault(); examDrop.classList.add('dropzone-active'); });
+      examDrop.addEventListener('dragleave', () => examDrop.classList.remove('dropzone-active'));
+      examDrop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        examDrop.classList.remove('dropzone-active');
+        handleExamFilesUpload(e.dataTransfer.files);
+      });
+      examInput.addEventListener('change', (e) => {
+        handleExamFilesUpload(e.target.files);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnNewExam').addEventListener('click', () => {
+        const num = state.exams.length + 1;
+        const ex = {
+          id: 'exam-' + Date.now(),
+          name: `DE${num}`,
+          customCode: '',
+          raw: '',
+          normalized: '',
+          stats: { fixes: 0, mc: 0, tf: 0, sa: 0, tl: 0 },
+        };
+        state.exams.push(ex);
+        state.activeExamId = ex.id;
+        syncBatchFromExams(false);
+        renderExamList();
+        renderActiveExamEditor();
+        renderExportTree();
+        saveState();
+      });
+
+      document.getElementById('btnLoadSampleClean').addEventListener('click', () => {
+        const ex = getActiveExam();
+        ex.raw = SAMPLE_DE1_CLEAN;
+        const res = normalizeExamContent(ex.raw, state.rules);
+        ex.normalized = res.normalized;
+        ex.stats = res.stats;
+        renderExamList();
+        renderActiveExamEditor();
+        renderLintTab();
+        saveState();
+        showToast('Đã nạp Đề mẫu DE1 chuẩn!', 'success');
+      });
+
+      document.getElementById('btnLoadSampleDirty').addEventListener('click', () => {
+        const ex = getActiveExam();
+        ex.raw = SAMPLE_DIRTY_RAW;
+        ex.normalized = '';
+        ex.stats = { fixes: 0, mc: 0, tf: 0, sa: 0, tl: 0 };
+        renderActiveExamEditor();
+        saveState();
+        showToast('Đã nạp đề thô chưa chuẩn hóa. Hãy bấm "Chuẩn hóa đề này"!', 'info');
+      });
+
+      document.querySelectorAll('.norm-rule').forEach((chk) => {
+        chk.checked = !!state.rules[chk.dataset.rule];
+        chk.addEventListener('change', (e) => {
+          state.rules[e.target.dataset.rule] = e.target.checked;
+          saveState();
+        });
+      });
+
+      document.getElementById('inputActiveExamName').addEventListener('input', (e) => {
+        const ex = getActiveExam();
+        ex.name = e.target.value.replace(/[^a-zA-Z0-9_-]/g, '') || 'DE1';
+        renderExamList();
+        renderExportTree();
+        saveState();
+      });
+
+      document.getElementById('inputActiveExamCode').addEventListener('input', (e) => {
+        const ex = getActiveExam();
+        ex.customCode = e.target.value.trim();
+        renderExamList();
+        saveState();
+      });
+
+      document.getElementById('textareaExamRaw').addEventListener('input', (e) => {
+        const ex = getActiveExam();
+        ex.raw = e.target.value;
+        document.getElementById('rawLineCount').textContent = `${ex.raw.split('\n').length} dòng`;
+        saveState();
+      });
+
+      document.getElementById('textareaExamNorm').addEventListener('input', (e) => {
+        const ex = getActiveExam();
+        ex.normalized = e.target.value;
+        document.getElementById('normLineCount').textContent = `${ex.normalized.split('\n').length} dòng`;
+        saveState();
+      });
+
+      document.getElementById('btnNormalizeCurrent').addEventListener('click', () => {
+        const ex = getActiveExam();
+        const res = normalizeExamContent(ex.raw, state.rules);
+        ex.normalized = res.normalized;
+        ex.stats = res.stats;
+        renderExamList();
+        renderActiveExamEditor();
+        renderLintTab();
+        saveState();
+        showToast(`Đã chuẩn hóa data/${ex.name}.tex (sửa ${res.stats.fixes} mục)!`, 'success');
+      });
+
+      document.getElementById('btnNormalizeAll').addEventListener('click', () => {
+        let totalFixes = 0;
+        state.exams.forEach((ex) => {
+          const res = normalizeExamContent(ex.raw, state.rules);
+          ex.normalized = res.normalized;
+          ex.stats = res.stats;
+          totalFixes += res.stats.fixes;
+        });
+        renderExamList();
+        renderActiveExamEditor();
+        renderLintTab();
+        saveState();
+        showToast(`Đã chuẩn hóa toàn bộ ${state.exams.length} đề (sửa ${totalFixes} mục)!`, 'success');
+      });
+
+      document.getElementById('btnCopyNormalized').addEventListener('click', () => {
+        const ex = getActiveExam();
+        copyTextToClipboard(ex.normalized || ex.raw || '', `Đã sao chép data/${ex.name}.tex!`);
+      });
+
+      document.getElementById('btnDownloadNormalized').addEventListener('click', () => {
+        const ex = getActiveExam();
+        downloadTextFile(`${ex.name}.tex`, ex.normalized || ex.raw || '');
+        showToast(`Đã tải xuống ${ex.name}.tex!`, 'success');
+      });
+
+      // Tab 3: Lint exam selector
+      document.getElementById('selectLintExam').addEventListener('change', (e) => {
+        state.activeExamId = e.target.value;
+        renderExamList();
+        renderActiveExamEditor();
+        renderLintTab();
+      });
+      document.getElementById('btnRunLint').addEventListener('click', () => {
+        renderLintTab();
+        showToast('Đã quét lại lỗi & cập nhật bảng đáp án!', 'info');
+      });
+    }
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initEvents();
+      renderTemplateSelect();
+      renderConfigForm();
+      updateMainOutputAndPreview();
+      renderExamList();
+      renderActiveExamEditor();
+      renderLintTab();
+      renderExportTree();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
